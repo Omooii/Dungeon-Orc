@@ -384,6 +384,10 @@ body.adventure-full .skill .ic{font-size:27px}
 .enchantBtn:disabled{opacity:.42}
 .attrGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 @media(max-width:420px){.attrGrid{grid-template-columns:1fr}.heroStage{grid-template-columns:70px 1fr 70px}}
+body,.wrap,.modal,button,.card,.eqAround{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+#toast{position:fixed;left:12px;bottom:92px;z-index:60;max-width:78vw;background:rgba(20,10,40,.94);border:2px solid #f59e0b;border-radius:14px;padding:9px 12px;color:#fff7e6;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.55);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
 </style></head><body>
 <div class="wrap">
 <button id="connectPi">π Connect Pi</button><button id="soundBtn" title="Musik lane, musik boss & suara skill" aria-label="Nyalakan atau matikan musik dan suara">🔊 Suara</button><div id="musicLabel">🎵 Musik lane</div>
@@ -435,7 +439,7 @@ body.adventure-full .skill .ic{font-size:27px}
 </div>
 
 <div id="saveModal"><div class="saveSheet"><h2>💾 Cadangan Progres</h2><p id="saveModalText">Simpan kode ini di tempat aman. Kode berisi progres game kamu dan bisa dipakai untuk memulihkan progres di HP/browser lain. Jangan bagikan kode ini ke orang lain.</p><textarea id="saveCode" spellcheck="false" placeholder="Tempel kode save di sini untuk impor…"></textarea><div class="saveBtns"><button id="copySaveBtn" type="button">📋 Salin Kode</button><button id="downloadSaveBtn" type="button">⬇️ Unduh JSON</button><button id="doImportSaveBtn" type="button">📥 Impor &amp; Muat Ulang</button><button id="closeSaveBtn" type="button" class="secondary">Tutup</button></div></div></div>
-<div id="dropModal"><div class="dropCard">
+<div id="toast"></div><div id="dropModal"><div class="dropCard">
   <div class="slot" id="dropSlot">Item Drop</div><div class="big" id="dropIcon">🎁</div>
   <h2 id="dropName">Peralatan Baru!</h2><div id="dropVerdict" style="font-weight:900"></div>
   <div class="cmp"><div class="col" id="dropOld"></div><div class="col new" id="dropNew"></div></div>
@@ -583,6 +587,8 @@ function equipItem(eq){save.equipped=save.equipped||{};save.equipped[eq.slot]=eq
 var dropQueue=[],dropOpen=false,gamePaused=false;
 function statLine(label,oldV,newV){var d=newV-oldV;
  return label+' <strong>'+newV+'</strong> '+(d>0?'<span class="up">▲+'+d+'</span>':d<0?'<span class="down">▼'+d+'</span>':'<span class="same">=</span>')+'<br>';}
+var toastTimer=0;
+function showToast(html){var t=document.getElementById('toast');if(!t)return;t.innerHTML=html;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2400);}
 function showNextDrop(){
  if(dropOpen||!dropQueue.length)return;dropOpen=true;gamePaused=true;
  var item=dropQueue[0],old=equippedItem(item.slot);
@@ -599,6 +605,14 @@ function showNextDrop(){
    log('🔥 <b>Auto-bakar!</b> '+item.name+' lebih jelek → +'+gain+' 🔶 Ruby shards'+(converted?' → +'+converted+' ♦️ Ruby':'')+'.');}
   persist();updateHud();
  }
+ /* Drop biasa tidak memutus tempo: toast saja. Modal hanya Legendary/Mythic. */
+ if(rarityOf(item).rank<4){
+  showToast(item._autoResult==='equip'
+   ?'✅ '+rarityBadge(item)+' '+item.icon+' '+item.name+'<br><small>Auto-equip — langsung dipakai</small>'
+   :'🔥 '+rarityBadge(item)+' '+item.icon+' '+item.name+'<br><small>Auto-bakar → +'+(item._shards||0)+' 🔶 shards'+(item._converted?' → +'+item._converted+' ♦️ Ruby':'')+'</small>');
+  dropQueue.shift();dropOpen=false;gamePaused=false;
+  if(dropQueue.length)showNextDrop();
+  return;}
  document.getElementById('dropSlot').textContent='🎁 Drop · '+(SLOT_NAMES[item.slot]||item.slot);
  document.getElementById('dropIcon').innerHTML=itemArt(item,true);
  document.getElementById('dropName').innerHTML=rarityBadge(item)+' '+item.name;
@@ -828,7 +842,9 @@ function heroPower(){return Math.round(hero.atk*38+hero.maxHp*2+save.castle*500+
 function refreshHeroKeepRatio(){var r=hero&&hero.maxHp?hero.hp/hero.maxHp:1;resetHero();hero.hp=Math.max(1,hero.maxHp*r);persist();updateHud();}
 function attrLv(k){save.attr=save.attr||{};return save.attr[k]||0;}
 function critChance(){return Math.min(.75,.15+classNow().crit+attrLv('crit')*.01);}
-function critMult(){return 1.8+attrLv('critDmg')*.1;}
+function setBonus(){var counts={},best=0;['sword','cloak','boots','ring'].forEach(function(slot){var it=equippedItem(slot);if(it){counts[it.rarity]=(counts[it.rarity]||0)+1;best=Math.max(best,counts[it.rarity]);}});return best>=4?.25:best>=2?.10:0;}
+function lifestealRate(){var n=0;['sword','cloak','boots','ring'].forEach(function(slot){var it=equippedItem(slot);if(it&&rarityOf(it).rank>=4)n++;});return n*.015;}
+function critMult(){return 1.8+attrLv('critDmg')*.1+setBonus();}
 var ATTR_DEFS=[
  {id:'hp',icon:'❤️',name:'HP',per:'+30 HP / enchant',color:'#ef4444'},
  {id:'atk',icon:'⚔️',name:'ATK',per:'+4 ATK / enchant',color:'#f97316'},
@@ -1212,6 +1228,7 @@ function damageEnemy(dmg,label,color,aoe,target){
   if(e.hp<=0)dead.push(e);
  });
  enemyAnim=1;enemyFlash=1;shake=Math.min(5,1.5+dmg/26);addCombo(targets.length);
+ var ls=lifestealRate();if(ls>0&&hero.hp>0){var healed=Math.max(1,Math.round(dmg*ls));hero.hp=Math.min(hero.maxHp,hero.hp+healed);}
  if(anyCrit)hitstop(55);
  if(enemy&&enemy.hp>0)tryStun(label,anyCrit);
  dead.forEach(function(e){killEnemy(e);});
@@ -1284,7 +1301,7 @@ function updateBossSkill(now){
   return;}
  if(!e.telegraphUntil&&now>=e.nextSkill){e.telegraphUntil=now+1150;e.skillWarned=true;
   addFloat(enemyX,345,'⚠️ '+sk.icon+' '+sk.name+'!','#fca5a5',23);
-  log('⚠️ <b>'+e.name+' menyiapkan '+sk.icon+' '+sk.name+'!</b> Zona merah di bawah hero — damage besar datang!');}
+  log('⚠️ <b>'+e.name+' menyiapkan '+sk.icon+' '+sk.name+'!</b> Tekan skill manual SEKARANG untuk INTERRUPT + stun boss!');}
 }
 function resolveSkill(id){
  var list=skillsNow();
@@ -1806,6 +1823,12 @@ function castSkill(id,byAuto){
  if(hero.mp<sk.mp){if(!byAuto)log('🔮 MP kurang untuk '+sk.name+'.');return false;}
  if(!sk.heal&&(!enemy||enemyGap()>contactRange()))return false;
  hero.mp-=sk.mp;skillCd[sk.id]=sk.cd;heroAnim=1;
+ if(!byAuto&&enemy&&enemy.type==='boss'&&enemy.telegraphUntil&&performance.now()<enemy.telegraphUntil){
+  enemy.telegraphUntil=0;enemy.skillWarned=false;enemy.nextSkill=performance.now()+8000;
+  enemyStunUntil=Math.max(enemyStunUntil,performance.now()+1800);
+  addFloat(enemyX,340,'🛡️ INTERRUPT! Boss stun!','#4ade80',23);
+  log('🛡️ <b>INTERRUPT!</b> Skill manual tepat waktu membatalkan serangan besar boss — boss stun 1,8 detik!');
+  showToast('🛡️ <b>INTERRUPT!</b> Serangan boss batal + stun!');}
  playSkillSound(sk);heroDash(38,240);if(sk.hits)hitstop(65);
  castAuraColor=sk.color;castAuraUntil=performance.now()+(sk.hits?950:620);
  addEffect('castcircle',heroX+heroPhys.x,552,{color:sk.color,power:sk.hits?1.65:1});
@@ -1856,8 +1879,8 @@ function autoLogic(now){
  if(castSkill(list[0].id,true))return;
  castSkill(list[1].id,true);
 }
-function addFloat(x,y,text,color,size){floats.push({x:x+(Math.random()*30-15),y:y,text:text,color:color,size:size||16,life:1,pop:(size||16)>=22?1:0});
- if(floats.length>12)floats.splice(0,floats.length-12);}
+function addFloat(x,y,text,color,size){var slot=floats.length%4;floats.push({x:x+(Math.random()*24-12),y:y-slot*20,text:text,color:color,size:Math.min(size||16,24),life:1,pop:(size||16)>=22?1:0});
+ if(floats.length>8)floats.splice(0,floats.length-8);}
 function burst(x,y,color,n,kind){
  kind=kind||'dot';n=Math.max(kind==='rock'?26:2,Math.round((n||10)*fxQuality));
  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=1+Math.random()*3.4;
