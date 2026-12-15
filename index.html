@@ -1118,7 +1118,9 @@ function bossAdventureWin(){
 /* ===== Duel PvP antar pemain (async snapshot matchmaking) ===== */
 function heroPower(){return Math.round(hero.atk*12+hero.maxHp+hero.def*20+save.level*40);}
 function mySnapshot(){return{name:save.heroName||'Hero',cls:save.heroClass,level:save.level,power:heroPower(),rating:save.duelRating||1000,lane:save.stage};}
-var duelOpponent=null;
+var duelOpponent=null,duelPoolCache=null;
+function registerDuelSnapshot(){try{fetch('/api/duel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({snapshot:mySnapshot()})}).then(function(r){return r.json();}).then(function(d){duelPoolCache=d;}).catch(function(){});}catch(e){}}
+setTimeout(registerDuelSnapshot,4000);setInterval(registerDuelSnapshot,180000);
 async function findDuel(){
  showToast('⚔️ Mencari lawan duel…');
  var opp=null,source='seed';
@@ -2968,7 +2970,7 @@ function openPanel(id){
  else if(id==='challenge'){
   title.textContent='👑 Challenge & Turnamen';sub.textContent='Boss Challenge + Turnamen 1 lawan 1 berhadiah Gold, Ruby, Diamond, dan atribut Mythic.';
   body.appendChild(card('⚔️','#7f1d1d','Duel PvP Antar Pemain · Rating '+(save.duelRating||1000),
-   'Matchmaking snapshot hero pemain lain dengan Power terdekat. Rekor: '+(save.duelWins||0)+' menang / '+(save.duelLosses||0)+' kalah. Menang +18 rating + Gold/Ruby/Diamond, kalah -12 rating. Duel async: lawan adalah snapshot build pemain lain, bertarung di arena secara langsung.',
+   (duelPoolCache?'Pool pemain terdaftar: '+duelPoolCache.poolSize+' hero. ':'')+'Matchmaking snapshot hero pemain lain dengan Power terdekat. Rekor: '+(save.duelWins||0)+' menang / '+(save.duelLosses||0)+' kalah. Menang +18 rating + Gold/Ruby/Diamond, kalah -12 rating. Duel async: lawan adalah snapshot build pemain lain, bertarung di arena secara langsung.',
    '⚔️ Cari Lawan',function(){findDuel();}));
   var baLv=bossAdvLevel(),ba=bossAdventureInfo(baLv);
   body.appendChild(card('👑','#581c87','Adventure Boss Lv '+baLv+'/200 · progres '+(save.bossAdvCleared||0)+'/200',
