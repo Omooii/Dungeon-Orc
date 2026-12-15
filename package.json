@@ -1,0 +1,9 @@
+{
+  "name": "dungeon-orc",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mobile-first anime dungeon RPG for Pi Browser",
+  "scripts": {
+    "test": "node tests/smoke.mjs"
+  }
+}

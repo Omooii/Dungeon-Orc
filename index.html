@@ -1,7 +1,23 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Dungeon Orc — Pi Mainnet-ready RPG</title>
+<title>Dungeon Orc — RPG 300 Lane untuk Pi Browser</title>
+<meta name="description" content="Dungeon Orc: RPG anime mobile-first untuk Pi Browser. Pilih Warrior, Mage, Guardian, atau Archer, lewati 300 lane berisi gelombang orc dan boss, upgrade peralatan, dan bangun Castle Village. Pembayaran Pi belum aktif; mata uang game adalah simulasi.">
+<meta name="theme-color" content="#140b28">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dungeon Orc">
+<meta property="og:title" content="Dungeon Orc — RPG 300 Lane untuk Pi Browser">
+<meta property="og:description" content="Pilih kelas, bekukan semua orc dengan Mage Blok Es, kalahkan boss di 300 lane, dan bangun Castle Village. Pembayaran Pi belum aktif.">
+<meta property="og:url" content="https://dungeon-orc.vercel.app/">
+<meta property="og:image" content="https://dungeon-orc.vercel.app/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dungeon Orc — RPG 300 Lane">
+<meta name="twitter:description" content="RPG anime mobile-first untuk Pi Browser: 300 lane, 4 kelas, boss, dan Castle Village.">
+<meta name="twitter:image" content="https://dungeon-orc.vercel.app/og-image.jpg">
+<script>window.__dungeonErrors=[];function __dungeonCaptureError(kind,msg){try{var e={at:new Date().toISOString(),kind:kind,message:String(msg||'').slice(0,300)};window.__dungeonErrors.push(e);var old=[];try{old=JSON.parse(localStorage.getItem('dungeon-orc-errors')||'[]');}catch(_){}old.push(e);localStorage.setItem('dungeon-orc-errors',JSON.stringify(old.slice(-20)));}catch(_){}}window.addEventListener('error',function(ev){__dungeonCaptureError('error',ev.message);});window.addEventListener('unhandledrejection',function(ev){__dungeonCaptureError('unhandledrejection',ev.reason&&ev.reason.message||ev.reason);});</script>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -235,6 +251,13 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;b
 .feedbackRow a,.feedbackRow button{flex:1;text-align:center;text-decoration:none;background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fff;border:2px solid #c4b5fd;border-radius:13px;padding:11px 6px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .feedbackRow button{background:linear-gradient(180deg,#0891b2,#164e63);border-color:#67e8f9}
 .feedbackRow a:active,.feedbackRow button:active{transform:scale(.97)}
+.saveRow{display:flex;gap:8px;margin-top:8px}.saveRow button{flex:1;background:linear-gradient(180deg,#334155,#0f172a);color:#e2e8f0;border:2px solid #64748b;border-radius:13px;padding:10px 6px;font:inherit;font-weight:900;font-size:13px;cursor:pointer}
+#saveModal{position:fixed;inset:0;background:rgba(4,2,10,.82);display:none;align-items:flex-end;justify-content:center;z-index:30}
+#saveModal.open{display:flex}.saveSheet{background:linear-gradient(180deg,#241640,#170d30);border:2px solid #64748b;border-bottom:none;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:16px}
+.saveSheet h2{margin:0 0 4px;font-size:18px}.saveSheet p{font-size:12px;color:#c4b5fd;line-height:1.5}
+#saveCode{width:100%;min-height:110px;background:#0b0618;color:#e2e8f0;border:1px solid #64748b;border-radius:12px;padding:10px;font:12px monospace;word-break:break-all}
+.saveBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.saveBtns button{background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;border:1px solid #fde68a;border-radius:12px;padding:11px 6px;font:inherit;font-weight:900;cursor:pointer}
+.saveBtns button.secondary{background:#2a1850;border-color:#6d4fc2}
 
 /* ===== Adventure Fullscreen: arena lebar, panel disembunyikan ===== */
 #fullBtn{position:absolute;left:8px;bottom:66px;z-index:16;background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fff;border:2px solid #c4b5fd;border-radius:999px;padding:9px 13px;font:inherit;font-weight:900;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
@@ -391,13 +414,14 @@ body.adventure-full .skill .ic{font-size:27px}
     <div class="bar-row"><label>⭐ XP</label><div class="bar"><div class="fill" id="xpFill"></div></div><div class="bar-num" id="xpNum"></div></div>
     <div class="skills" id="skills"></div>
     <div id="log"></div>
-    <div class="feedbackRow"><a id="feedbackBtn" href="mailto:yahikoshi9@gmail.com?subject=Dungeon%20Orc%20feedback&amp;body=Halo%2C%20saya%20sudah%20main%20Dungeon%20Orc.%0A%0AKelas%20%2F%20Lane%20terakhir%3A%20%0AYang%20kurang%20%2F%20membosankan%3A%20%0AIde%20perbaikan%3A%20%0ABug%20yang%20ditemukan%3A%20%0A">💬 Feedback</a><button id="shareBtn" type="button">📤 Bagikan &amp; Minta Masukan</button></div>
+    <div class="feedbackRow"><a id="feedbackBtn" href="mailto:yahikoshi9@gmail.com?subject=Dungeon%20Orc%20feedback&amp;body=Halo%2C%20saya%20sudah%20main%20Dungeon%20Orc.%0A%0AKelas%20%2F%20Lane%20terakhir%3A%20%0AYang%20kurang%20%2F%20membosankan%3A%20%0AIde%20perbaikan%3A%20%0ABug%20yang%20ditemukan%3A%20%0A">💬 Feedback</a><button id="shareBtn" type="button">📤 Bagikan &amp; Minta Masukan</button></div><div class="saveRow"><button id="exportSaveBtn" type="button">💾 Ekspor Save</button><button id="importSaveBtn" type="button">📥 Impor Save</button></div>
   </div>
   <p class="note" id="piNote">Mode demo di luar Pi Browser. Emas, Ruby &amp; permata hanya mata uang dalam game (simulasi) — top-up Pi <b>belum aktif</b>, menunggu audit + listing Production. Progres tersimpan di HP ini.</p>
 
   <nav class="tabs" id="tabs"></nav>
 </div>
 
+<div id="saveModal"><div class="saveSheet"><h2>💾 Cadangan Progres</h2><p id="saveModalText">Simpan kode ini di tempat aman. Kode berisi progres game kamu dan bisa dipakai untuk memulihkan progres di HP/browser lain. Jangan bagikan kode ini ke orang lain.</p><textarea id="saveCode" spellcheck="false" placeholder="Tempel kode save di sini untuk impor…"></textarea><div class="saveBtns"><button id="copySaveBtn" type="button">📋 Salin Kode</button><button id="downloadSaveBtn" type="button">⬇️ Unduh JSON</button><button id="doImportSaveBtn" type="button">📥 Impor &amp; Muat Ulang</button><button id="closeSaveBtn" type="button" class="secondary">Tutup</button></div></div></div>
 <div id="dropModal"><div class="dropCard">
   <div class="slot" id="dropSlot">Item Drop</div><div class="big" id="dropIcon">🎁</div>
   <h2 id="dropName">Peralatan Baru!</h2><div id="dropVerdict" style="font-weight:900"></div>
@@ -411,7 +435,7 @@ body.adventure-full .skill .ic{font-size:27px}
 </div></div>
 <script>
 'use strict';
-/* Dungeon Orc — idle arena + dungeon RPG, Pi Mainnet-ready.
+/* Dungeon Orc — idle arena + dungeon RPG, Pi Mainnet Production app; Pi payments not active yet.
    Original canvas art. No real Pi payments; gold/gems are in-game only. */
 var SAVE_KEY='dungeon-orc-save-v2';
 var SKINS=[
@@ -2743,8 +2767,41 @@ function finishBoot(){
 updateHud();renderSkillCd();spawnJourney();
 log('🏔️ Selamat datang di <b>Dungeon Orc</b>! 300 lane: Pegunungan → Hutan → Dungeon berputar, makin tinggi makin kuat.');
 requestAnimationFrame(frame);
+
+/* Export / Import save + PWA service worker */
+function exportSaveCode(){persist();var payload={app:'dungeon-orc',version:2,exportedAt:new Date().toISOString(),save:save};
+ return 'DUNGEON-ORC-SAVE-V2:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));}
+function parseSaveCode(text){text=String(text||'').trim();if(!text)throw new Error('Kode kosong');
+ var obj;if(text.indexOf('DUNGEON-ORC-SAVE-V2:')===0){obj=JSON.parse(decodeURIComponent(escape(atob(text.slice(20).replace(/\s+/g,'')))));}
+ else obj=JSON.parse(text);
+ var data=obj&&obj.app==='dungeon-orc'?obj.save:obj;
+ if(!data||typeof data!=='object'||!isFinite(data.level)||!isFinite(data.stage))throw new Error('Format save tidak valid');
+ var clean=Object.assign(defaultSave(),data);
+ clean.level=Math.max(1,Math.min(999,Math.floor(clean.level)));
+ clean.stage=Math.max(1,Math.min(MAX_LANE,Math.floor(clean.stage)));
+ clean.gold=Math.max(0,Math.floor(clean.gold||0));clean.ruby=Math.max(0,Math.floor(clean.ruby||0));clean.gems=Math.max(0,Math.floor(clean.gems||0));
+ return clean;}
+function importSaveCode(text){var clean=parseSaveCode(text);save=clean;persist();return clean;}
+(function(){var modal=document.getElementById('saveModal'),box=document.getElementById('saveCode'),txt=document.getElementById('saveModalText');
+ function open(mode){modal.classList.add('open');
+  if(mode==='export'){box.value=exportSaveCode();box.readOnly=true;txt.textContent='Simpan kode ini di tempat aman. Kode berisi progres game kamu dan bisa dipakai untuk memulihkan progres di HP/browser lain. Jangan bagikan kode ini ke orang lain.';}
+  else{box.value='';box.readOnly=false;txt.textContent='Tempel kode save dari Ekspor Save, lalu ketuk Impor & Muat Ulang. Progres di HP ini akan diganti oleh isi kode tersebut.';}}
+ document.getElementById('exportSaveBtn').onclick=function(){open('export');};
+ document.getElementById('importSaveBtn').onclick=function(){open('import');};
+ document.getElementById('closeSaveBtn').onclick=function(){modal.classList.remove('open');};
+ modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('open');});
+ document.getElementById('copySaveBtn').onclick=function(){if(!box.value)box.value=exportSaveCode();box.select();
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(box.value).then(function(){log('📋 Kode save tersalin.');}).catch(function(){document.execCommand('copy');});
+  else document.execCommand('copy');};
+ document.getElementById('downloadSaveBtn').onclick=function(){persist();var blob=new Blob([JSON.stringify({app:'dungeon-orc',version:2,exportedAt:new Date().toISOString(),save:save},null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dungeon-orc-save.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);};
+ document.getElementById('doImportSaveBtn').onclick=function(){try{var clean=parseSaveCode(box.value);
+   if(!confirm('Impor save Level '+clean.level+' Lane '+clean.stage+'? Progres saat ini di HP ini akan diganti.'))return;
+   importSaveCode(box.value);location.reload();}
+  catch(e){alert('Kode save tidak valid: '+e.message);}};})();
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 window.__game={get save(){return save;},get hero(){return hero;},get enemy(){return enemy;},CLASS_SKILLS:CLASS_SKILLS,
  get mode(){return mode;},get wave(){return wave;},get enemyX(){return enemyX;},get heroX(){return heroX;},get walking(){return walking;},get encounter(){return encounter;},get enemies(){return enemies.length;},get laneKills(){return save.laneKills||0;},get lane(){return laneNow();},get scrollX(){return scrollX;},stageClear:stageClear,spawnJourney:spawnJourney,enemyMult:enemyMult,makeDrop:makeDrop,tierEquipment:tierEquipment,tryStun:tryStun,stunChance:stunChance,get effects(){return effects;},get stunned(){return performance.now()<enemyStunUntil;},get classNow(){return classNow();},get skills(){return skillsNow();},get passive(){return passiveNow();},get statusKind(){return enemyStatusKind;},get heroShield(){return heroShield;},get pendingHits(){return pendingHits.length;},applyStatus:applyStatus,showClassSelect:showClassSelect,connectPi:connectPi,
  enterDungeon:enterDungeon,bossChallenge:bossChallenge,castSkill:castSkill,makeEnemy:makeEnemy,bossNow:bossNow,bossLaneMult:bossLaneMult,bossHpFor:bossHpFor,heroDie:heroDie,BOSS_ROSTER:BOSS_ROSTER,ENEMY_TYPES:ENEMY_TYPES,enemyAttack:enemyAttack,updateBossSkill:updateBossSkill,
- damageEnemy:damageEnemy,openPanel:openPanel,skipBattle:skipBattle,buildingLv:buildingLv,rtsInit:rtsInit,rtsCount:rtsCount,popCap:popCap,popUsed:popUsed,gatherRate:gatherRate,rtsTick:rtsTick,canAge:canAge,villageSceneHtml:villageSceneHtml,settlementStage:settlementStage,buildStage:buildStage,buildProgress:buildProgress,villageDefense:villageDefense,villagePower:villagePower,heroPower:heroPower,soldierCap:soldierCap,CASTLE_SRC:CASTLE_SRC,playSkillSound:playSkillSound,setMuted:setMuted,updateMusic:updateMusic,SHARE_TEXT:SHARE_TEXT,get musicTrack(){return musicTrack;},get musicState(){return{track:musicTrack,desired:desiredMusicTrack(),playing:!!musicTimer,bpm:MUSIC_TRACKS[musicTrack]?MUSIC_TRACKS[musicTrack].bpm:0,step:musicStep,scheduled:musicScheduled};},get audioLevel(){return audioLevel();},createAudioStream:function(){var ctx=audioInit();if(!ctx)return null;var d=ctx.createMediaStreamDestination();masterGain.connect(d);return d.stream;},get audioEvents(){return audioEvents;},get audioState(){return audioCtx?audioCtx.state:'none';},get audioUnlocked(){return audioUnlocked;},resumeAudio:resumeAudio,showSoundGate:showSoundGate,get combat(){return{combo:combo,chainStep:chainStep,heroPhys:heroPhys,hitstopUntil:hitstopUntil,afterimages:afterimages.length,enemies:enemies};},get vfx(){return{particles:particles.length,effects:effects.length,floats:floats.length,quality:fxQuality,frameMs:frameMsEma,groundMarks:groundMarks.length,types:effects.map(function(e){return e.type;})};},basicAttackFx:basicAttackFx,impactFx:impactFx,setAdventureFull:setAdventureFull,get arenaFull(){return arenaFull;},get viewW(){return VIEW_W;},contactRange:contactRange,heroDash:heroDash,heroDodgeRoll:heroDodgeRoll,launchEnemy:launchEnemy,forceClose:function(){enemyX=heroX+150;walking=false;},skipEligible:skipEligible,equippedItem:equippedItem,get dropQueue(){return dropQueue.length;},get floats(){return floats.map(function(f){return f.text;});},get paused(){return gamePaused;},setAuto:function(v){auto=v;}};
+ damageEnemy:damageEnemy,openPanel:openPanel,skipBattle:skipBattle,buildingLv:buildingLv,rtsInit:rtsInit,rtsCount:rtsCount,popCap:popCap,popUsed:popUsed,gatherRate:gatherRate,rtsTick:rtsTick,canAge:canAge,villageSceneHtml:villageSceneHtml,settlementStage:settlementStage,buildStage:buildStage,buildProgress:buildProgress,villageDefense:villageDefense,villagePower:villagePower,heroPower:heroPower,soldierCap:soldierCap,CASTLE_SRC:CASTLE_SRC,playSkillSound:playSkillSound,setMuted:setMuted,updateMusic:updateMusic,SHARE_TEXT:SHARE_TEXT,get musicTrack(){return musicTrack;},get musicState(){return{track:musicTrack,desired:desiredMusicTrack(),playing:!!musicTimer,bpm:MUSIC_TRACKS[musicTrack]?MUSIC_TRACKS[musicTrack].bpm:0,step:musicStep,scheduled:musicScheduled};},get audioLevel(){return audioLevel();},createAudioStream:function(){var ctx=audioInit();if(!ctx)return null;var d=ctx.createMediaStreamDestination();masterGain.connect(d);return d.stream;},get audioEvents(){return audioEvents;},get audioState(){return audioCtx?audioCtx.state:'none';},get audioUnlocked(){return audioUnlocked;},resumeAudio:resumeAudio,showSoundGate:showSoundGate,get combat(){return{combo:combo,chainStep:chainStep,heroPhys:heroPhys,hitstopUntil:hitstopUntil,afterimages:afterimages.length,enemies:enemies};},get vfx(){return{particles:particles.length,effects:effects.length,floats:floats.length,quality:fxQuality,frameMs:frameMsEma,groundMarks:groundMarks.length,types:effects.map(function(e){return e.type;})};},basicAttackFx:basicAttackFx,impactFx:impactFx,setAdventureFull:setAdventureFull,get arenaFull(){return arenaFull;},get viewW(){return VIEW_W;},contactRange:contactRange,heroDash:heroDash,heroDodgeRoll:heroDodgeRoll,launchEnemy:launchEnemy,forceClose:function(){enemyX=heroX+150;walking=false;},skipEligible:skipEligible,equippedItem:equippedItem,get dropQueue(){return dropQueue.length;},get floats(){return floats.map(function(f){return f.text;});},get paused(){return gamePaused;},setAuto:function(v){auto=v;},exportSaveCode:exportSaveCode,importSaveCode:importSaveCode,parseSaveCode:parseSaveCode,get errors(){return window.__dungeonErrors||[];}};
 </script></body></html>

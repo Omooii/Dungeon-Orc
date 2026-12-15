@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert';
+const html=fs.readFileSync('index.html','utf8');
+const readme=fs.readFileSync('README.md','utf8');
+const manifest=JSON.parse(fs.readFileSync('manifest.json','utf8'));
+assert(html.includes('<title>Dungeon Orc — RPG 300 Lane untuk Pi Browser</title>'));
+assert(html.includes('property="og:image"'));
+assert(html.includes('rel="manifest"'));
+assert(html.includes('Blok Es'));
+assert(html.includes('exportSaveCode')&&html.includes('importSaveCode'));
+assert(html.includes('__dungeonCaptureError'));
+assert(html.includes("sandbox:false"));
+assert(!html.includes('Pi Mainnet-ready'));
+assert(readme.toLowerCase().includes('not active yet'));
+assert.equal(manifest.display,'standalone');
+for(const f of ['privacy.html','terms.html','icon.svg','sw.js','LICENSE'])assert(fs.existsSync(f),f);
+console.log('Dungeon Orc smoke tests passed');
