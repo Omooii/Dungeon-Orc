@@ -261,6 +261,7 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;b
 @keyframes auraPulse{from{box-shadow:0 0 12px var(--rarity),0 0 24px var(--rarity),inset 0 0 14px rgba(255,255,255,.35);transform:scale(1)}to{box-shadow:0 0 24px var(--rarity),0 0 48px var(--rarity),inset 0 0 24px rgba(255,255,255,.65);transform:scale(1.06)}}
 @keyframes sparkleSpin{from{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.35)}to{transform:rotate(360deg) scale(1)}}
 .eqAround.aura-legendary,.eqAround.aura-mythic{animation:auraPulse 1s ease-in-out infinite alternate}
+.eqAround .itemArt{width:44px;height:44px;font-size:26px;border-radius:11px;margin:0 auto}
 .rarity{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:0 6px;font-size:10px;font-weight:900;vertical-align:1px}
 .bracket{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}.bracket div{background:rgba(255,255,255,.06);border:1px solid #553399;border-radius:12px;padding:8px 5px;text-align:center;font-size:11px;line-height:1.45}.bracket b{display:block;font-size:12px}
 .saveRow{display:flex;gap:8px;margin-top:8px}.saveRow button{flex:1;background:linear-gradient(180deg,#334155,#0f172a);color:#e2e8f0;border:2px solid #64748b;border-radius:13px;padding:10px 6px;font:inherit;font-weight:900;font-size:13px;cursor:pointer}
@@ -529,9 +530,13 @@ function rarityOf(item){if(!item)return RARITIES[0];if(item.rarity)return rarity
 function rarityBadge(item){var r=rarityOf(item);return '<span class="rarity" style="color:'+r.color+'">'+r.icon+' '+r.name+'</span>';}
 function itemArt(item,big){var r=rarityOf(item);return '<span class="itemArt '+r.id+(big?' big':'')+'" style="--rarity:'+r.color+'" title="'+r.name+' aura">'+item.icon+'</span>';}
 function highestEquippedRarity(){var best=RARITIES[0];['sword','cloak','boots','ring'].forEach(function(slot){var it=equippedItem(slot);if(it&&rarityOf(it).rank>best.rank)best=rarityOf(it);});return best;}
-function rollRarity(isBoss,isElite){var laneBonus=Math.min(18,save.stage/12),r=Math.random()*100;
- var mythic=(isBoss?2.2:.25)+laneBonus*.12,legendary=(isBoss?8:isElite?5:1.6)+laneBonus*.35,
- premium=(isBoss?18:7)+laneBonus*.7,gold=20+laneBonus,silver=30;
+function rollRarity(isBoss,isElite){var lane=save.stage,laneBonus=Math.min(18,lane/12),r=Math.random()*100;
+ /* Mythic/Legendary harus istimewa: tidak jatuh di lane awal */
+ var maxRank=lane<5?2:lane<15?3:lane<40?4:5;
+ if(!isBoss&&!isElite&&lane<80)maxRank=Math.min(maxRank,4);
+ var mythic=maxRank>=5?(isBoss?.8:.12)+laneBonus*.05:0,
+ legendary=maxRank>=4?(isBoss?3.5:isElite?2:.5)+laneBonus*.15:0,
+ premium=maxRank>=3?(isBoss?10:3.5)+laneBonus*.4:0,gold=18+laneBonus,silver=30;
  if(r<mythic)return RARITIES[5];if(r<mythic+legendary)return RARITIES[4];
  if(r<mythic+legendary+premium)return RARITIES[3];if(r<mythic+legendary+premium+gold)return RARITIES[2];
  if(r<mythic+legendary+premium+gold+silver)return RARITIES[1];return RARITIES[0];}
@@ -2106,11 +2111,11 @@ function drawHero(){
    ctx.strokeText(ct,heroX+dash,372-heroPhys.y);ctx.fillText(ct,heroX+dash,372-heroPhys.y);ctx.restore();}
   if(heroShield>0&&performance.now()<heroShieldUntil){ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle='#4ade80';ctx.lineWidth=4;ctx.shadowColor='#4ade80';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(heroX+dash,492-heroPhys.y,58,0,7);ctx.stroke();ctx.restore();}
  /* Pet modern: badan vektor animasi, sayap mengepak, ekor bergoyang, mata berkedip, aura */
- var petX=Math.max(44,heroX-64)+(petLunge>0?Math.sin((1-petLunge)*Math.PI)*42:0);
+ var petX=Math.max(40,heroX-82)+(petLunge>0?Math.sin((1-petLunge)*Math.PI)*42:0);
  (function(){var t=tick/1000,wolf=save.pet==='serigala';
   var bobY=Math.sin(t*3.2)*7,tiltP=Math.sin(t*2.4)*.08+(petLunge>0?-.18:0);
   var squash=1+Math.sin(t*6.4)*.045,stretch=1-Math.sin(t*6.4)*.035;
-  ctx.save();ctx.translate(petX,500+bobY);ctx.rotate(tiltP);ctx.scale(stretch,squash);
+  ctx.save();ctx.translate(petX,516+bobY);ctx.rotate(tiltP);ctx.scale(stretch*.74,squash*.74);
   ctx.globalCompositeOperation='screen';
   var pg=ctx.createRadialGradient(0,0,4,0,0,62);pg.addColorStop(0,wolf?'rgba(125,211,252,.55)':'rgba(232,121,249,.55)');pg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=pg;ctx.beginPath();ctx.arc(0,0,62,0,7);ctx.fill();ctx.globalCompositeOperation='source-over';
@@ -2146,7 +2151,7 @@ function drawHero(){
   ctx.beginPath();ctx.ellipse(-14,40,11,7,0,0,7);ctx.ellipse(20,40,11,7,0,0,7);ctx.fill();
   ctx.restore();})();
  ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
- ctx.strokeText(save.pet==='serigala'?'🐺 Serigala':'🐲 Naga Kecil',petX,548);ctx.fillText(save.pet==='serigala'?'🐺 Serigala':'🐲 Naga Kecil',petX,548);
+ ctx.strokeText(save.pet==='serigala'?'🐺 Serigala':'🐲 Naga Kecil',petX,556);ctx.fillText(save.pet==='serigala'?'🐺 Serigala':'🐲 Naga Kecil',petX,556);
  ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';
  ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
  var hn=(save.heroName||'Hero')+' · '+classNow().name+' Lv'+save.level;ctx.strokeText(hn,heroX,414+bob);ctx.fillText(hn,heroX,414+bob);
