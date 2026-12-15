@@ -1819,7 +1819,8 @@ function setMuted(v){save.muted=!!v;persist();updateSoundBtn();
  log(save.muted?'🔇 Musik & suara dimatikan.':'🔊 Musik lane/boss & suara skill nyala!');}
 function castSkill(id,byAuto){
  var sk=resolveSkill(id);syncSkills();
- if(!sk||skillCd[sk.id]>0)return false;
+ var interruptWindow=!byAuto&&enemy&&enemy.type==='boss'&&enemy.telegraphUntil&&performance.now()<enemy.telegraphUntil;
+ if(!sk||(skillCd[sk.id]>0&&!interruptWindow))return false;
  if(hero.mp<sk.mp){if(!byAuto)log('🔮 MP kurang untuk '+sk.name+'.');return false;}
  if(!sk.heal&&(!enemy||enemyGap()>contactRange()))return false;
  hero.mp-=sk.mp;skillCd[sk.id]=sk.cd;heroAnim=1;
@@ -1871,6 +1872,7 @@ function castSkill(id,byAuto){
  updateHud();return true;
 }
 function autoLogic(now){
+ if(enemy&&enemy.type==='boss'&&enemy.telegraphUntil)return; /* beri pemain kesempatan INTERRUPT manual */
  if(!auto||!enemy||enemyGap()>contactRange()||now-lastAutoSkill<1400)return;
  lastAutoSkill=now;var list=skillsNow();
  if(save.heroClass==='guardian'&&hero.hp<hero.maxHp*.45&&castSkill(list[1].id,true))return;
@@ -2487,8 +2489,8 @@ function frame(now){
   if(now<heroPoisonUntil&&hero.hp>0){hero.hp-=heroPoisonDps;addFloat(heroX,448,'☠️ -'+heroPoisonDps,'#4ade80',14);if(hero.hp<=0){hero.hp=0;heroDie();}}
   if(walking)hero.hp=Math.min(hero.maxHp,hero.hp+3);updateHud();}
  if(!enemy&&mode==='journey'&&now>idleTimer&&now>=transitionUntil)spawnJourney();
- walking=!!(mode==='journey'&&(!enemy||enemyGap()>contactRange())&&now>=transitionUntil);
- if(walking){scrollX+=dt*(arenaFull?.17:.11);heroX=Math.min(heroHome()+68,heroX+dt*(arenaFull?.05:.03));if(enemy)enemyX-=dt*(arenaFull?.14:.085);}
+ walking=!!((mode==='journey'&&!enemy)||(enemy&&enemyGap()>contactRange()))&&now>=transitionUntil;
+ if(walking){if(mode==='journey')scrollX+=dt*(arenaFull?.17:.11);heroX=Math.min(heroHome()+68,heroX+dt*(arenaFull?.05:.03));if(enemy)enemyX-=dt*(arenaFull?.14:.085);}
  if(enemy&&enemyGap()<=contactRange()){
   autoLogic(now);updateBossSkill(now);
   if(now-lastHeroAtk>620){lastHeroAtk=now;heroAnim=1;playBasicSound();
