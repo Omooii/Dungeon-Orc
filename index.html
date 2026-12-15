@@ -1802,7 +1802,7 @@ function tryOst(){
  if(ostState!=='unknown')return;ostState='checking';
  fetch('ost.mp3',{method:'HEAD'}).then(function(r){
   if(r.ok){ostReady('ost.mp3');return null;}
-  return Promise.all(Array.from({length:10},function(_,i){return fetch('ost/'+String(i).padStart(2,'0')+'.bin').then(function(x){if(!x.ok)throw new Error(x.status);return x.arrayBuffer();});}))
+  return Promise.all(Array.from({length:56},function(_,i){return fetch('ost/'+String(i).padStart(2,'0')+'.bin').then(function(x){if(!x.ok)throw new Error(x.status);return x.arrayBuffer();});}))
    .then(function(parts){ostReady(URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'})));});
  }).catch(function(){ostState='none';});
 }
