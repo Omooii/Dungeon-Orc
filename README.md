@@ -22,6 +22,7 @@ collect drops, build Castle Village, and use class-specific skills:
 - Boss fights with telegraphed skills and enrage phase
 - Castle Village building, workers, offline gathering, and orc raids
 - Equipment drops with auto-equip / auto-burn into Ruby shards
+- Adventure Boss: 200 distinct bosses (Lv 1–200), stronger every level; dying retries only the current boss level, cleared boss levels never reset
 - Tournament 1v1 bracket (quarterfinal → semifinal → final) with Gold, Ruby, Diamond, and Premium/Legendary/Mythic attribute prizes; rivals are simulated online until multiplayer backend is active
 - Equipment rarity ladder: Bronze → Silver → Gold → Premium → Legendary → Mythic
 - Export / import save code or JSON backup from inside the game

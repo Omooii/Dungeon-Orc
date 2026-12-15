@@ -7,6 +7,7 @@ assert(html.includes('<title>Dungeon Orc — RPG 300 Lane untuk Pi Browser</titl
 assert(html.includes('property="og:image"'));
 assert(html.includes('rel="manifest"'));
 assert(html.includes('Blok Es'));
+assert(html.includes('startBossAdventure')&&html.includes('Adventure Boss Lv'));
 assert(html.includes('startTournament')&&html.includes('Turnamen 1 Lawan 1'));
 for(const r of ['Bronze','Silver','Gold','Premium','Legendary','Mythic'])assert(html.includes(r),r);
 assert(html.includes('exportSaveCode')&&html.includes('importSaveCode'));
