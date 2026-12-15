@@ -495,17 +495,17 @@ var ENEMY_TYPES={
 /* Boss berbeda per biome, berputar tiap siklus 3 lane — karakter, warna, ukuran & skill beda */
 var BOSS_ROSTER={
  mountain:[
-  {name:'Ghorza Pemecah Gunung',icon:'⛰️',hp:1.15,atk:1.1,scale:1.72,filter:'hue-rotate(28deg) saturate(1.25) brightness(.92) contrast(1.18)',skill:{name:'Hantaman Gunung',icon:'💥',mult:2.6,pct:.135,fx:'explosion',color:'#fbbf24'}},
-  {name:'Brakka Raja Es',icon:'❄️',hp:1.0,atk:1.2,scale:1.62,filter:'hue-rotate(105deg) saturate(1.1) brightness(1.22)',skill:{name:'Badai Es',icon:'🧊',mult:2.4,pct:.125,fx:'ice',color:'#7dd3fc'}},
-  {name:'Thokk Penjaga Puncak',icon:'🪨',hp:1.35,atk:.95,scale:1.82,filter:'saturate(.45) brightness(.85) contrast(1.25)',skill:{name:'Longsor Batu',icon:'☄️',mult:2.8,pct:.145,fx:'meteor',color:'#d6c7a8'}}],
+  {name:'Ghorza Pemecah Gunung',icon:'⛰️',arch:'giant',hp:1.15,atk:1.1,scale:1.72,filter:'hue-rotate(28deg) saturate(1.25) brightness(.92) contrast(1.18)',skill:{name:'Hantaman Gunung',icon:'💥',mult:2.6,pct:.135,fx:'explosion',color:'#fbbf24'}},
+  {name:'Brakka Raja Es',icon:'❄️',arch:'mage',hp:1.0,atk:1.2,scale:1.62,filter:'hue-rotate(105deg) saturate(1.1) brightness(1.22)',skill:{name:'Badai Es',icon:'🧊',mult:2.4,pct:.125,fx:'ice',color:'#7dd3fc'}},
+  {name:'Thokk Penjaga Puncak',icon:'🪨',arch:'giant',hp:1.35,atk:.95,scale:1.82,filter:'saturate(.45) brightness(.85) contrast(1.25)',skill:{name:'Longsor Batu',icon:'☄️',mult:2.8,pct:.145,fx:'meteor',color:'#d6c7a8'}}],
  forest:[
-  {name:'Sylvar Dukun Hutan',icon:'🌿',hp:.95,atk:1.25,scale:1.58,filter:'hue-rotate(58deg) saturate(1.55) brightness(1.08)',skill:{name:'Racun Akar',icon:'☠️',mult:2.1,pct:.11,fx:'aegis',color:'#4ade80',poison:1}},
-  {name:'Morgha Pemburu Rimba',icon:'🏹',hp:1.05,atk:1.3,scale:1.6,filter:'hue-rotate(-38deg) saturate(1.5) brightness(1.0)',skill:{name:'Hujan Panah Rimba',icon:'🌧️',mult:2.5,pct:.13,fx:'arrowrain',color:'#a3e635'}},
-  {name:'Urzag Beruang Orc',icon:'🐻',hp:1.4,atk:1.05,scale:1.85,filter:'hue-rotate(-18deg) saturate(1.15) brightness(.82) contrast(1.2)',skill:{name:'Cakar Amuk',icon:'🩸',mult:2.9,pct:.15,fx:'slash',color:'#f87171'}}],
+  {name:'Sylvar Dukun Hutan',icon:'🌿',arch:'mage',hp:.95,atk:1.25,scale:1.58,filter:'hue-rotate(58deg) saturate(1.55) brightness(1.08)',skill:{name:'Racun Akar',icon:'☠️',mult:2.1,pct:.11,fx:'aegis',color:'#4ade80',poison:1}},
+  {name:'Morgha Pemburu Rimba',icon:'🏹',arch:'reaper',hp:1.05,atk:1.3,scale:1.6,filter:'hue-rotate(-38deg) saturate(1.5) brightness(1.0)',skill:{name:'Hujan Panah Rimba',icon:'🌧️',mult:2.5,pct:.13,fx:'arrowrain',color:'#a3e635'}},
+  {name:'Urzag Beruang Orc',icon:'🐻',arch:'beast',hp:1.4,atk:1.05,scale:1.85,filter:'hue-rotate(-18deg) saturate(1.15) brightness(.82) contrast(1.2)',skill:{name:'Cakar Amuk',icon:'🩸',mult:2.9,pct:.15,fx:'slash',color:'#f87171'}}],
  dungeon:[
-  {name:'Malgor Raja Orc',icon:'👑',hp:1.2,atk:1.15,scale:1.7,filter:'hue-rotate(12deg) saturate(1.3) brightness(.95)',skill:{name:'Kapak Neraka',icon:'🔥',mult:2.7,pct:.14,fx:'firewall',color:'#fb923c'}},
-  {name:'Vexia Ratu Kegelapan',icon:'🦇',hp:.92,atk:1.35,scale:1.55,filter:'hue-rotate(175deg) saturate(1.5) brightness(1.05)',skill:{name:'Petir Kegelapan',icon:'⚡',mult:2.6,pct:.135,fx:'ultimate',color:'#c084fc'}},
-  {name:'Dhurag Algojo Dungeon',icon:'⛓️',hp:1.3,atk:1.1,scale:1.8,filter:'hue-rotate(-65deg) saturate(1.35) brightness(.88) contrast(1.22)',skill:{name:'Palu Algojo',icon:'🔨',mult:3.0,pct:.155,fx:'hammer',color:'#fca5a5'}}]};
+  {name:'Malgor Raja Orc',icon:'👑',arch:'king',hp:1.2,atk:1.15,scale:1.7,filter:'hue-rotate(12deg) saturate(1.3) brightness(.95)',skill:{name:'Kapak Neraka',icon:'🔥',mult:2.7,pct:.14,fx:'firewall',color:'#fb923c'}},
+  {name:'Vexia Ratu Kegelapan',icon:'🦇',arch:'reaper',hp:.92,atk:1.35,scale:1.55,filter:'hue-rotate(175deg) saturate(1.5) brightness(1.05)',skill:{name:'Petir Kegelapan',icon:'⚡',mult:2.6,pct:.135,fx:'ultimate',color:'#c084fc'}},
+  {name:'Dhurag Algojo Dungeon',icon:'⛓️',arch:'reaper',hp:1.3,atk:1.1,scale:1.8,filter:'hue-rotate(-65deg) saturate(1.35) brightness(.88) contrast(1.22)',skill:{name:'Palu Algojo',icon:'🔨',mult:3.0,pct:.155,fx:'hammer',color:'#fca5a5'}}]};
 function bossNow(){var b=LANES[(save.stage-1)%3],tier=Math.floor((save.stage-1)/3);return BOSS_ROSTER[b.id][tier%3];}
 /* Boss TIDAK boleh mati 6 hit: HP boss diskalakan kuat per lane di atas enemyMult biasa
    (naik tajam di lane awal-menengah, melandai di lane akhir agar tetap bisa ditaklukkan
@@ -940,7 +940,7 @@ function makeEnemy(type,mult,offset,elite){
  var hpMult=(isBoss?mult*1.12*bossLaneMult(save.stage):mult*.95)*(boss?boss.hp:1)*(elite?2.3:1);
  var atkScale=(isBoss?1.0:.9)*(boss?boss.atk:1)*(elite?1.65:1);
  var e={type:type,name:elite?'⭐ ELITE '+base.name:(boss?boss.name:base.name),
-  icon:elite?'⭐':(boss?boss.icon:base.icon),elite:!!elite,bossInfo:boss,
+  icon:elite?'⭐':(boss?boss.icon:base.icon),elite:!!elite,bossInfo:boss,arch:boss?boss.arch:null,
   filter:elite?'sepia(.55) hue-rotate(8deg) saturate(1.9) brightness(1.14) contrast(1.12)':(boss?boss.filter:base.filter),
   height:Math.round((isBoss?168:type==='brute'?140:type==='goblin'?96:118)*(boss?boss.scale/1.6:1)*(elite?1.18:1)),
   pct:(base.pct||.02)*(elite?1.7:1),armor:base.armor||0,interval:base.interval||1,
@@ -1082,7 +1082,7 @@ function bossAdvRarity(level){return level>=176?'mythic':level>=141?'legendary':
 function bossAdventureInfo(level){
  level=Math.max(1,Math.min(200,Math.floor(level||1)));var i=level-1;
  var first=BOSS_ADV_FIRST[i%20],title=BOSS_ADV_TITLE[Math.floor(i/20)%10],skill=BOSS_ADV_SKILL[i%10];
- return{level:level,name:first+' '+title,icon:BOSS_ADV_ICON[i%20],rarity:bossAdvRarity(level),
+ return{level:level,name:first+' '+title,icon:BOSS_ADV_ICON[i%20],rarity:bossAdvRarity(level),arch:['reaper','giant','king','mage','beast'][i%5],
   scale:1.45+((i*37)%50)/100,hp:1+((i*29)%45)/100,atk:1+((i*17)%40)/100,
   filter:'hue-rotate('+((i*47)%360)+'deg) saturate('+(1.15+((i*13)%70)/100)+') brightness('+(0.88+((i*11)%35)/100)+') contrast(1.14)',
   skill:{name:skill.name,icon:skill.icon,fx:skill.fx,color:skill.color,poison:skill.poison||0,
@@ -1095,7 +1095,7 @@ function startBossAdventure(){
  spawnEnemy('boss',enemyMult(save.stage));
  enemy.type='boss';enemy.bossAdv=true;enemy.bossLevel=level;enemy.bossInfo=info;enemy.rarity=info.rarity;
  enemy.name=info.icon+' '+info.name+' · Lv '+level;enemy.icon=info.icon;enemy.filter=info.filter;
- enemy.height=Math.round(150+info.scale*18);enemy.maxHp=bossAdvHpFor(level);enemy.hp=enemy.maxHp;
+ enemy.arch=info.arch;enemy.height=Math.round((150+info.scale*18)*(info.arch==='giant'?1.38:info.arch==='reaper'?.96:1));enemy.maxHp=bossAdvHpFor(level);enemy.hp=enemy.maxHp;
  enemy.pct=Math.min(.07,.026+level*.00022);enemy.atk=Math.max(3,Math.round(hero.def+hero.maxHp*enemy.pct*.55));
  enemy.interval=Math.max(.68,1.05-level*.0016);enemy.gold=0;enemy.xp=Math.round(60*rewardMult(level));
  var bb=document.getElementById('bossBanner');bb.textContent='👑 ADVENTURE BOSS Lv '+level+'/200 — '+rar.icon+' '+rar.name.toUpperCase();bb.classList.add('show');
@@ -2250,6 +2250,52 @@ function drawIceBlock(x,groundY,h,alpha,crack){
  ctx.fillStyle='rgba(240,249,255,.88)';ctx.beginPath();ctx.ellipse(x,groundY+3,w*.62,8,0,0,7);ctx.fill();
  ctx.restore();
 }
+
+/* Senjata & wujud boss: sabit panjang algojo, raksasa, raja, dukun, buas */
+function drawBossGear(e,x,groundY,h){
+ var arch=e.arch;if(!arch)return;var t=tick/1000;
+ var swing=e===enemy&&enemyAtkAnim>0?Math.sin((1-enemyAtkAnim)*Math.PI):0;
+ ctx.save();ctx.lineCap='round';
+ if(arch==='reaper'){
+  /* tudung gelap + mata merah menyeramkan */
+  ctx.fillStyle='rgba(12,6,24,.88)';ctx.beginPath();ctx.ellipse(x,groundY-h*.86,h*.20,h*.17,0,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#ef4444';ctx.shadowColor='#ef4444';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(x-h*.07,groundY-h*.84,3.4,0,7);ctx.arc(x+h*.05,groundY-h*.84,3.4,0,7);ctx.fill();ctx.shadowBlur=0;
+  /* sabit panjang berayun */
+  var hx=x-h*.30,hy=groundY-h*.52,ang=-.5+Math.sin(t*1.7)*.14-swing*1.15;
+  ctx.translate(hx,hy);ctx.rotate(ang);
+  ctx.strokeStyle='#3f2a18';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,h*.42);ctx.lineTo(0,-h*.62);ctx.stroke();
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=9;ctx.shadowColor='#a5f3fc';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(h*.30,-h*.62,h*.32,Math.PI*.95,Math.PI*1.85);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(h*.30,-h*.62,h*.32,Math.PI*1.05,Math.PI*1.8);ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(168,85,247,.5)';ctx.beginPath();ctx.arc(0,-h*.62,7,0,7);ctx.fill();
+ }else if(arch==='giant'){
+  /* retakan tanah + debu langkah raksasa */
+  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=3;
+  for(var i=0;i<6;i++){var a=i*1.05+t*.1;ctx.beginPath();ctx.moveTo(x,groundY+3);ctx.lineTo(x+Math.cos(a)*h*.42,groundY+3+Math.sin(a)*9);ctx.stroke();}
+  ctx.fillStyle='rgba(214,199,168,.35)';
+  for(var j=0;j<5;j++){ctx.beginPath();ctx.ellipse(x-h*.3+j*h*.15,groundY+2-Math.abs(Math.sin(t*3+j))*5,13,5,0,0,7);ctx.fill();}
+  /* bahu & tanduk batu */
+  ctx.fillStyle='#57534e';ctx.beginPath();ctx.ellipse(x-h*.30,groundY-h*.78,h*.17,h*.12,-.4,0,7);ctx.ellipse(x+h*.30,groundY-h*.78,h*.17,h*.12,.4,0,7);ctx.fill();
+ }else if(arch==='king'){
+  ctx.fillStyle='#fbbf24';ctx.shadowColor='#f59e0b';ctx.shadowBlur=12;
+  var cy=groundY-h*.97;ctx.beginPath();
+  ctx.moveTo(x-h*.17,cy);ctx.lineTo(x-h*.13,cy-h*.14);ctx.lineTo(x-h*.05,cy-h*.05);ctx.lineTo(x,cy-h*.18);ctx.lineTo(x+h*.05,cy-h*.05);ctx.lineTo(x+h*.13,cy-h*.14);ctx.lineTo(x+h*.17,cy);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(x,cy-h*.045,5,0,7);ctx.fill();
+ }else if(arch==='mage'){
+  var sx=x-h*.34,sy=groundY-h*.55,sa=Math.sin(t*2.2)*.10-swing*.7;
+  ctx.translate(sx,sy);ctx.rotate(sa);
+  ctx.strokeStyle='#4a2c14';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,h*.40);ctx.lineTo(0,-h*.52);ctx.stroke();
+  var og=ctx.createRadialGradient(0,-h*.60,2,0,-h*.60,26);og.addColorStop(0,'#fff');og.addColorStop(.4,'#c084fc');og.addColorStop(1,'rgba(168,85,247,0)');
+  ctx.fillStyle=og;ctx.beginPath();ctx.arc(0,-h*.60,26+Math.sin(t*5)*4,0,7);ctx.fill();
+ }else if(arch==='beast'){
+  ctx.fillStyle='#e7e5e4';
+  ctx.beginPath();ctx.moveTo(x-h*.16,groundY-h*.92);ctx.quadraticCurveTo(x-h*.34,groundY-h*1.05,x-h*.30,groundY-h*.82);ctx.quadraticCurveTo(x-h*.20,groundY-h*.86,x-h*.10,groundY-h*.84);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+h*.16,groundY-h*.92);ctx.quadraticCurveTo(x+h*.34,groundY-h*1.05,x+h*.30,groundY-h*.82);ctx.quadraticCurveTo(x+h*.20,groundY-h*.86,x+h*.10,groundY-h*.84);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#fecaca';ctx.lineWidth=4;
+  for(var c=0;c<3;c++){ctx.beginPath();ctx.moveTo(x-h*.36+c*8,groundY-h*.42);ctx.lineTo(x-h*.44+c*8,groundY-h*.30);ctx.stroke();}
+ }
+ ctx.restore();}
 function drawEnemy(){
  if(!enemy)return;
   var heights={goblin:96,orc:118,archer:112,shield:124,shaman:116,berserker:128,brute:140,boss:168};
@@ -2277,6 +2323,7 @@ function drawEnemy(){
  var eSquash=spawnScale*(1+Math.sin(tick/190+idx*1.7)*.045-(e.flash>0?e.flash*.11:0)+(walkingE?Math.abs(Math.sin(tick/100+idx))*.06:0));
  var groundY=(arenaFull&&VIEW_W>560?536:560)+bob-step-launch-(e.y||0)-(spawnP<1?(1-spawnP)*36:0),spriteH=h*(arenaFull&&VIEW_W>560?1.24:1);
  drawSprite(img,x,groundY,spriteH,tilt+(e.rot||0)-(e.flash>0?e.flash*.10:0),e.flash,filter,e.rivalClass?-eStretch:eStretch,eSquash);
+  if(e.type==='boss')drawBossGear(e,x,groundY,spriteH);
  if(enemyStatusKind==='freeze'&&performance.now()<enemyStunUntil){
   var remain=enemyStunUntil-performance.now();
   drawIceBlock(x,groundY+4,spriteH*1.10,.92,remain<750?1-remain/750:0);
