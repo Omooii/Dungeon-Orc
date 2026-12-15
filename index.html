@@ -251,6 +251,8 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;b
 .feedbackRow a,.feedbackRow button{flex:1;text-align:center;text-decoration:none;background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fff;border:2px solid #c4b5fd;border-radius:13px;padding:11px 6px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .feedbackRow button{background:linear-gradient(180deg,#0891b2,#164e63);border-color:#67e8f9}
 .feedbackRow a:active,.feedbackRow button:active{transform:scale(.97)}
+.rarity{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:0 6px;font-size:10px;font-weight:900;vertical-align:1px}
+.bracket{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}.bracket div{background:rgba(255,255,255,.06);border:1px solid #553399;border-radius:12px;padding:8px 5px;text-align:center;font-size:11px;line-height:1.45}.bracket b{display:block;font-size:12px}
 .saveRow{display:flex;gap:8px;margin-top:8px}.saveRow button{flex:1;background:linear-gradient(180deg,#334155,#0f172a);color:#e2e8f0;border:2px solid #64748b;border-radius:13px;padding:10px 6px;font:inherit;font-weight:900;font-size:13px;cursor:pointer}
 #saveModal{position:fixed;inset:0;background:rgba(4,2,10,.82);display:none;align-items:flex-end;justify-content:center;z-index:30}
 #saveModal.open{display:flex}.saveSheet{background:linear-gradient(180deg,#241640,#170d30);border:2px solid #64748b;border-bottom:none;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:16px}
@@ -501,13 +503,33 @@ var PETS=[
  {id:'none',name:'Tanpa Pet',desc:'Bertarung sendiri',price:0,icon:'—',bonus:0},
  {id:'naga',name:'Naga Kecil',desc:'+15% serangan',price:300,icon:'🐲',bonus:.15},
  {id:'serigala',name:'Serigala Api',desc:'+30% serangan',price:800,icon:'🐺',bonus:.30}];
+
+/* ===== Rarity atribut: Bronze -> Silver -> Gold -> Premium -> Legendary -> Mythic ===== */
+var RARITIES=[
+ {id:'bronze',name:'Bronze',icon:'🥉',color:'#e09a5a',mult:1,rank:0},
+ {id:'silver',name:'Silver',icon:'🥈',color:'#d7dde8',mult:1.35,rank:1},
+ {id:'gold',name:'Gold',icon:'🥇',color:'#fbbf24',mult:1.8,rank:2},
+ {id:'premium',name:'Premium',icon:'💠',color:'#38bdf8',mult:2.5,rank:3},
+ {id:'legendary',name:'Legendary',icon:'🔥',color:'#fb923c',mult:3.6,rank:4},
+ {id:'mythic',name:'Mythic',icon:'🌌',color:'#e879f9',mult:5.5,rank:5}];
+function rarityById(id){for(var i=0;i<RARITIES.length;i++)if(RARITIES[i].id===id)return RARITIES[i];return RARITIES[0];}
+function rarityOf(item){if(!item)return RARITIES[0];if(item.rarity)return rarityById(item.rarity);
+ var t=item.tier||0;if(t>=13)return RARITIES[5];if(t>=8)return RARITIES[4];if(t>=5)return RARITIES[3];
+ if(t>=3)return RARITIES[2];if(t>=2)return RARITIES[1];return RARITIES[0];}
+function rarityBadge(item){var r=rarityOf(item);return '<span class="rarity" style="color:'+r.color+'">'+r.icon+' '+r.name+'</span>';}
+function rollRarity(isBoss,isElite){var laneBonus=Math.min(18,save.stage/12),r=Math.random()*100;
+ var mythic=(isBoss?2.2:.25)+laneBonus*.12,legendary=(isBoss?8:isElite?5:1.6)+laneBonus*.35,
+ premium=(isBoss?18:7)+laneBonus*.7,gold=20+laneBonus,silver=30;
+ if(r<mythic)return RARITIES[5];if(r<mythic+legendary)return RARITIES[4];
+ if(r<mythic+legendary+premium)return RARITIES[3];if(r<mythic+legendary+premium+gold)return RARITIES[2];
+ if(r<mythic+legendary+premium+gold+silver)return RARITIES[1];return RARITIES[0];}
 var EQUIPMENT=[
- {id:'sword1',slot:'sword',icon:'🗡️',name:'Pedang Ruby',desc:'+8 serangan',price:20,atk:8,def:0,hp:0},
- {id:'sword2',slot:'sword',icon:'⚔️',name:'Pedang Naga Api',desc:'+20 serangan',price:60,atk:20,def:0,hp:0},
- {id:'cloak1',slot:'cloak',icon:'🧥',name:'Jubah Penjelajah',desc:'+4 pertahanan, +40 HP',price:18,atk:0,def:4,hp:40},
- {id:'cloak2',slot:'cloak',icon:'👑',name:'Jubah Raja Orc',desc:'+10 pertahanan, +120 HP',price:55,atk:0,def:10,hp:120},
- {id:'boots1',slot:'boots',icon:'🥾',name:'Sepatu Angin',desc:'+3 serangan, +60 HP',price:25,atk:3,def:0,hp:60},
- {id:'ring1',slot:'ring',icon:'💍',name:'Cincin Ruby',desc:'+12 serangan, +80 HP',price:45,atk:12,def:0,hp:80}];
+ {id:'sword1',rarity:'bronze',slot:'sword',icon:'🗡️',name:'Pedang Ruby',desc:'+8 serangan',price:20,atk:8,def:0,hp:0},
+ {id:'sword2',rarity:'gold',slot:'sword',icon:'⚔️',name:'Pedang Naga Api',desc:'+20 serangan',price:60,atk:20,def:0,hp:0},
+ {id:'cloak1',rarity:'bronze',slot:'cloak',icon:'🧥',name:'Jubah Penjelajah',desc:'+4 pertahanan, +40 HP',price:18,atk:0,def:4,hp:40},
+ {id:'cloak2',rarity:'premium',slot:'cloak',icon:'👑',name:'Jubah Raja Orc',desc:'+10 pertahanan, +120 HP',price:55,atk:0,def:10,hp:120},
+ {id:'boots1',rarity:'silver',slot:'boots',icon:'🥾',name:'Sepatu Angin',desc:'+3 serangan, +60 HP',price:25,atk:3,def:0,hp:60},
+ {id:'ring1',rarity:'gold',slot:'ring',icon:'💍',name:'Cincin Ruby',desc:'+12 serangan, +80 HP',price:45,atk:12,def:0,hp:80}];
 var CLASSES=[
  {id:'warrior',name:'Warrior',icon:'⚔️',desc:'Triple Wind · Rising · Whirlwind',hp:1,atk:1.08,def:1,mp:1,crit:.05,
   passive:{name:'Momentum Stun',icon:'💫',kind:'stun',chance:.10,dur:1300,desc:'Serangan berpeluang stun; peluang naik saat HP hero rendah.'}},
@@ -520,7 +542,7 @@ var CLASSES=[
 function classNow(){for(var i=0;i<CLASSES.length;i++)if(CLASSES[i].id===save.heroClass)return CLASSES[i];return CLASSES[0];}
 var LANES=[{id:'mountain',biome:'Pegunungan',icon:'🏔️'},{id:'forest',biome:'Hutan Ajaib',icon:'🌲'},{id:'dungeon',biome:'Dungeon Orc',icon:'🏰'}];var MAX_LANE=300;
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function defaultSave(){return{level:1,xp:0,gold:120,gems:25,ruby:35,equipment:[],equipped:{},dropItems:[],upAtk:0,upHp:0,stunLv:0,heroClass:'',heroName:'',stage:1,skin:'biru',owned:['biru'],kills:0,potions:2,pet:'none',ownedPets:['none'],castle:1,buildings:{blacksmith:1,barracks:1,farm:1,tower:1,wall:1},soldiers:0,food:200,defenseWins:0,defenseLosses:0,lastRaid:'',topupSim:0,muted:false,chests:0,laneKills:0,shards:0,trialDay:'',trialDone:0,eventClaimed:'',wood:200,rts:null,attr:{}};}
+function defaultSave(){return{level:1,xp:0,gold:120,gems:25,ruby:35,equipment:[],equipped:{},dropItems:[],upAtk:0,upHp:0,stunLv:0,heroClass:'',heroName:'',stage:1,skin:'biru',owned:['biru'],kills:0,potions:2,pet:'none',ownedPets:['none'],castle:1,buildings:{blacksmith:1,barracks:1,farm:1,tower:1,wall:1},soldiers:0,food:200,defenseWins:0,defenseLosses:0,lastRaid:'',topupSim:0,muted:false,chests:0,laneKills:0,shards:0,trialDay:'',trialDone:0,eventClaimed:'',wood:200,rts:null,attr:{},tourneyWins:0,tourneyTitles:0,tourneyBest:0,tourneyEntries:0,tourneyDay:'',tourneyToday:0};}
 var save=loadSave();
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY))||JSON.parse(localStorage.getItem('dungeon-orc-save-v1'));if(s&&s.level)return Object.assign(defaultSave(),s);}catch(e){}return defaultSave();}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
@@ -529,16 +551,16 @@ function equipBonus(){var b={atk:0,def:0,hp:0};allEquipment().forEach(function(e
 function enemyMult(stage){stage=Math.min(MAX_LANE,Math.max(1,stage));var n=stage-1;return 1+n*.16+Math.pow(n,1.32)*.01;}
 function rewardMult(stage){return 1+Math.sqrt(Math.max(0,stage-1))*.55;}
 function shopTier(){return Math.min(30,Math.floor((save.stage-1)/10)+1);}
-function tierEquipment(){var t=shopTier(),base=Math.round(8*Math.pow(1.18,t-1));
+function tierEquipment(){var t=shopTier(),base=Math.round(8*Math.pow(1.18,t-1)),rar=t>=13?'mythic':t>=8?'legendary':t>=5?'premium':t>=3?'gold':t>=2?'silver':'bronze';
  return [
-  {id:'shop-sword-'+t,slot:'sword',icon:'🗡️',name:'Pedang Ruby Tier '+t,desc:'+'+base+' serangan · untuk Lane '+((t-1)*10+1)+'+',price:15+t*10,atk:base,def:0,hp:0,tier:t},
-  {id:'shop-cloak-'+t,slot:'cloak',icon:'🧥',name:'Jubah Tier '+t,desc:'+'+Math.round(base*.45)+' pertahanan, +'+base*6+' HP',price:14+t*9,atk:0,def:Math.round(base*.45),hp:base*6,tier:t},
-  {id:'shop-boots-'+t,slot:'boots',icon:'🥾',name:'Sepatu Tier '+t,desc:'+'+Math.round(base*.4)+' serangan, +'+base*7+' HP',price:16+t*9,atk:Math.round(base*.4),def:0,hp:base*7,tier:t},
-  {id:'shop-ring-'+t,slot:'ring',icon:'💍',name:'Cincin Ruby Tier '+t,desc:'+'+Math.round(base*.8)+' serangan, +'+base*8+' HP',price:20+t*12,atk:Math.round(base*.8),def:0,hp:base*8,tier:t}];}
+  {id:'shop-sword-'+t,slot:'sword',icon:'🗡️',name:'Pedang Ruby Tier '+t,desc:'+'+base+' serangan · untuk Lane '+((t-1)*10+1)+'+',price:Math.round((15+t*10)*rarityById(rar).mult),rarity:rar,atk:base,def:0,hp:0,tier:t},
+  {id:'shop-cloak-'+t,slot:'cloak',icon:'🧥',name:'Jubah Tier '+t,desc:'+'+Math.round(base*.45)+' pertahanan, +'+base*6+' HP',price:Math.round((14+t*9)*rarityById(rar).mult),rarity:rar,atk:0,def:Math.round(base*.45),hp:base*6,tier:t},
+  {id:'shop-boots-'+t,slot:'boots',icon:'🥾',name:'Sepatu Tier '+t,desc:'+'+Math.round(base*.4)+' serangan, +'+base*7+' HP',price:Math.round((16+t*9)*rarityById(rar).mult),rarity:rar,atk:Math.round(base*.4),def:0,hp:base*7,tier:t},
+  {id:'shop-ring-'+t,slot:'ring',icon:'💍',name:'Cincin Ruby Tier '+t,desc:'+'+Math.round(base*.8)+' serangan, +'+base*8+' HP',price:Math.round((20+t*12)*rarityById(rar).mult),rarity:rar,atk:Math.round(base*.8),def:0,hp:base*8,tier:t}];}
 var SLOT_NAMES={sword:'⚔️ Pedang',cloak:'🧥 Jubah',boots:'🥾 Sepatu',ring:'💍 Cincin'};
 function equippedItem(slot){var id=save.equipped&&save.equipped[slot];if(!id)return null;
  var all=allEquipment();for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];return null;}
-function itemPower(e){return e?(e.atk||0)*3+(e.def||0)*2+(e.hp||0)/12:0;}
+function itemPower(e){return e?((e.atk||0)*3+(e.def||0)*2+(e.hp||0)/12)*(1+rarityOf(e).rank*.08):0;}
 function equipItem(eq){save.equipped=save.equipped||{};save.equipped[eq.slot]=eq.id;
  var r=hero.maxHp?hero.hp/hero.maxHp:1;resetHero();hero.hp=Math.max(1,hero.maxHp*r);persist();updateHud();}
 var dropQueue=[],dropOpen=false,gamePaused=false;
@@ -562,13 +584,13 @@ function showNextDrop(){
  }
  document.getElementById('dropSlot').textContent='🎁 Drop · '+(SLOT_NAMES[item.slot]||item.slot);
  document.getElementById('dropIcon').textContent=item.icon;
- document.getElementById('dropName').textContent=item.name;
+ document.getElementById('dropName').innerHTML=rarityBadge(item)+' '+item.name;
  var diff=itemPower(item)-itemPower(old);
  document.getElementById('dropVerdict').innerHTML=item._autoResult==='equip'
   ?'<span class="up">✅ AUTO-EQUIP — atribut lebih baik, langsung dipakai!</span>'
   :'<span class="down">🔥 AUTO-BAKAR — item jelek jadi +'+(item._shards||0)+' 🔶 Ruby shards'+(item._converted?' (+'+item._converted+' ♦️ Ruby)':'')+'</span><br><small style="color:#c4b5fd">Total shards: '+(save.shards||0)+'/10 → 1 ♦️ Ruby</small>';
- document.getElementById('dropOld').innerHTML='<b>Dipakai sekarang</b>'+(old?old.icon+' '+old.name+'<br>ATK '+(old.atk||0)+'<br>DEF '+(old.def||0)+'<br>HP +'+(old.hp||0):'— kosong —');
- document.getElementById('dropNew').innerHTML='<b>Item baru</b>'+item.icon+' '+item.name+'<br>'+
+ document.getElementById('dropOld').innerHTML='<b>Dipakai sekarang</b>'+(old?old.icon+' '+rarityBadge(old)+' '+old.name+'<br>ATK '+(old.atk||0)+'<br>DEF '+(old.def||0)+'<br>HP +'+(old.hp||0):'— kosong —');
+ document.getElementById('dropNew').innerHTML='<b>Item baru</b>'+item.icon+' '+rarityBadge(item)+' '+item.name+'<br>'+
   statLine('ATK',old?old.atk||0:0,item.atk||0)+statLine('DEF',old?old.def||0:0,item.def||0)+statLine('HP +',old?old.hp||0:0,item.hp||0);
  document.getElementById('dropModal').classList.add('open');
 }
@@ -581,9 +603,9 @@ function closeDrop(useIt){
 }
 function makeDrop(isBoss){
  var slots=[{slot:'sword',icon:'🗡️',name:'Pedang Drop'},{slot:'cloak',icon:'🧥',name:'Jubah Drop'},{slot:'boots',icon:'🥾',name:'Sepatu Drop'},{slot:'ring',icon:'💍',name:'Cincin Drop'}];
- var d=slots[Math.floor(Math.random()*slots.length)],t=shopTier(),power=Math.round((6+Math.random()*8)*Math.pow(1.18,t-1)*(isBoss?1.8:1));
- var item={id:'drop-'+Date.now()+'-'+Math.floor(Math.random()*99999),slot:d.slot,icon:d.icon,
-  name:d.name+' Lane '+save.stage,desc:'Drop monster · Tier '+t,tier:t,
+ var d=slots[Math.floor(Math.random()*slots.length)],t=shopTier(),rar=rollRarity(isBoss,false),power=Math.round((6+Math.random()*8)*Math.pow(1.18,t-1)*(isBoss?1.8:1)*rar.mult);
+ var item={id:'drop-'+Date.now()+'-'+Math.floor(Math.random()*99999),slot:d.slot,icon:d.icon,rarity:rar.id,
+  name:rar.icon+' '+rar.name+' '+d.name+' Lane '+save.stage,desc:'Drop monster · '+rar.name+' · Tier '+t,tier:t,
   atk:d.slot==='cloak'?0:power,def:d.slot==='cloak'?Math.round(power*.5):0,hp:d.slot==='sword'?0:power*6};
  item.desc+=' · +'+item.atk+' ATK +'+item.def+' DEF +'+item.hp+' HP';
  save.dropItems=save.dropItems||[];save.dropItems.unshift(item);save.dropItems=save.dropItems.slice(0,40);
@@ -950,6 +972,68 @@ function bossChallenge(){
  spawnEnemy('boss',enemyMult(save.stage));
  log('⚔️ <b>Boss Challenge!</b> Kalahkan '+enemy.icon+' '+enemy.name+' HP <b>'+fmt(enemy.maxHp)+'</b> untuk hadiah besar. Skill-nya: '+enemy.bossInfo.skill.icon+' '+enemy.bossInfo.skill.name+'.');
 }
+
+/* ===== Turnamen 1 lawan 1 (rival simulasi online sampai backend multiplayer aktif) ===== */
+var tourneyRound=0,tourneyOpponent=null;
+var TOURNEY_ROUNDS=[{name:'Perempat Final',rarity:'gold',hpHits:20,pct:.020},
+ {name:'Semifinal',rarity:'premium',hpHits:27,pct:.026},
+ {name:'FINAL',rarity:'mythic',hpHits:36,pct:.033}];
+var TOURNEY_RIVALS=[
+ [{name:'RakaBlade',cls:'warrior',icon:'⚔️'},{name:'SintaMage',cls:'mage',icon:'🔮'},{name:'BimoGuard',cls:'guardian',icon:'🛡️'},{name:'DewiArrow',cls:'archer',icon:'🏹'}],
+ [{name:'ArkaStorm',cls:'mage',icon:'🔮'},{name:'NaraShield',cls:'guardian',icon:'🛡️'},{name:'GalihWind',cls:'archer',icon:'🏹'},{name:'PutraFlame',cls:'warrior',icon:'⚔️'}],
+ [{name:'RajaArena',cls:'guardian',icon:'👑'},{name:'RatuMythic',cls:'mage',icon:'🌌'},{name:'LordOrcbane',cls:'warrior',icon:'⚔️'},{name:'SniperDewi',cls:'archer',icon:'🏹'}]];
+function tourneyEntriesLeft(){if(save.tourneyDay!==todayStr())return 3;return Math.max(0,3-(save.tourneyToday||0));}
+function makeTournamentItem(rarityId){
+ var slots=[{slot:'sword',icon:'🗡️',name:'Pedang Turnamen'},{slot:'cloak',icon:'🧥',name:'Jubah Turnamen'},{slot:'boots',icon:'🥾',name:'Sepatu Turnamen'},{slot:'ring',icon:'💍',name:'Cincin Turnamen'}];
+ var d=slots[Math.floor(Math.random()*slots.length)],rar=rarityById(rarityId),t=shopTier();
+ var power=Math.round((10+Math.random()*7)*Math.pow(1.18,t-1)*rar.mult*1.15);
+ var item={id:'tourney-'+Date.now()+'-'+Math.floor(Math.random()*99999),slot:d.slot,icon:d.icon,rarity:rar.id,tier:t,
+  name:rar.icon+' '+rar.name+' '+d.name,desc:'Hadiah Turnamen 1v1 · '+rar.name,
+  atk:d.slot==='cloak'?0:power,def:d.slot==='cloak'?Math.round(power*.55):Math.round(power*.12),hp:d.slot==='sword'?Math.round(power*2):power*6};
+ item.desc+=' · +'+item.atk+' ATK +'+item.def+' DEF +'+item.hp+' HP';
+ save.dropItems=save.dropItems||[];save.dropItems.unshift(item);save.dropItems=save.dropItems.slice(0,40);
+ var old=equippedItem(item.slot);
+ if(!old||itemPower(item)>itemPower(old)){save.equipped=save.equipped||{};save.equipped[item.slot]=item.id;
+  log('🏆 Hadiah '+rarityBadge(item)+' <b>'+item.name+'</b> langsung dipakai karena atributnya lebih baik!');}
+ else log('🏆 Hadiah '+rarityBadge(item)+' <b>'+item.name+'</b> masuk Backpack.');
+ return item;}
+function spawnTournamentOpponent(){
+ var cfg=TOURNEY_ROUNDS[tourneyRound-1],pool=TOURNEY_RIVALS[tourneyRound-1];
+ tourneyOpponent=pool[Math.floor(Math.random()*pool.length)];
+ mode='tournament';suppressDrop=true;heroX=heroHome();resetHero();
+ spawnEnemy('brute',enemyMult(save.stage));
+ var rar=rarityById(cfg.rarity);
+ enemy.type='tournament';enemy.tournament=true;enemy.rivalClass=tourneyOpponent.cls;enemy.rarity=cfg.rarity;
+ enemy.name=tourneyOpponent.icon+' '+tourneyOpponent.name+' · '+rar.icon+' '+rar.name;
+ enemy.icon=tourneyOpponent.icon;enemy.height=tourneyRound===3?158:142;enemy.elite=tourneyRound===3;
+ enemy.maxHp=Math.round(Math.max(300,hero.atk*cfg.hpHits*(0.92+Math.random()*.16)));enemy.hp=enemy.maxHp;
+ enemy.atk=Math.max(2,Math.round(hero.def+hero.maxHp*cfg.pct*.55));enemy.pct=cfg.pct;enemy.interval=tourneyRound===3?.82:1;
+ enemy.gold=0;enemy.xp=Math.round(40*rewardMult(save.stage)*tourneyRound);enemy.filter=tourneyRound===3?'hue-rotate(150deg) saturate(1.8) brightness(1.1)':'hue-rotate(35deg) saturate(1.45)';
+ var bb=document.getElementById('bossBanner');bb.textContent='🏆 TURNAMEN '+cfg.name.toUpperCase()+' — 1 LAWAN 1!';bb.classList.add('show');
+ log('🏆 <b>Turnamen '+cfg.name+'!</b> 1 lawan 1 melawan '+enemy.name+' ('+tourneyOpponent.cls+') HP <b>'+fmt(enemy.maxHp)+'</b>. Menang dapat 🪙 Gold + ♦️ Ruby + 💎 Diamond'+(tourneyRound===3?' + atribut <b>🌌 Mythic</b>':'')+'.');
+ updateHud();}
+function startTournament(){
+ if(tourneyEntriesLeft()<=0){log('🏆 Kuota turnamen hari ini habis (3×). Kembali besok!');return false;}
+ if(save.tourneyDay!==todayStr()){save.tourneyDay=todayStr();save.tourneyToday=0;}
+ save.tourneyToday=(save.tourneyToday||0)+1;save.tourneyEntries=(save.tourneyEntries||0)+1;
+ tourneyRound=1;persist();closePanel();spawnTournamentOpponent();return true;}
+function tournamentWin(){
+ var round=tourneyRound,scale=rewardMult(save.stage);
+ var gold=Math.round((220+round*180)*scale),ruby=8+round*7,gems=8+round*8;
+ save.gold+=gold;save.ruby=(save.ruby||0)+ruby;save.gems+=gems;
+ save.tourneyWins=(save.tourneyWins||0)+1;save.tourneyBest=Math.max(save.tourneyBest||0,round);
+ var prizeRarity=round===1?'premium':round===2?'legendary':'mythic';
+ var item=makeTournamentItem(prizeRarity);
+ log('🏆 <b>Menang '+TOURNEY_ROUNDS[round-1].name+'!</b> +'+gold+' 🪙 Gold +'+ruby+' ♦️ Ruby +'+gems+' 💎 Diamond + '+rarityBadge(item)+' '+item.name+'.');
+ if(round<3){tourneyRound=round+1;mode='tournament';idleTimer=performance.now()+2200;
+  hero.hp=Math.min(hero.maxHp,hero.hp+Math.round(hero.maxHp*.65));hero.mp=hero.maxMp;
+  var bb=document.getElementById('bossBanner');bb.textContent='🏆 MENANG! Lanjut '+TOURNEY_ROUNDS[tourneyRound-1].name.toUpperCase()+'…';bb.classList.add('show');
+  setTimeout(function(){if(mode==='tournament')spawnTournamentOpponent();},2200);}
+ else{save.tourneyTitles=(save.tourneyTitles||0)+1;mode='journey';suppressDrop=false;tourneyRound=0;
+  var bb2=document.getElementById('bossBanner');bb2.textContent='👑 JUARA TURNAMEN! Hadiah Mythic didapat!';bb2.classList.add('show');
+  screenPulse('#e879f9',.45);log('👑 <b>JUARA TURNAMEN 1v1!</b> Total gelar: '+save.tourneyTitles+'. Atribut 🌌 Mythic sudah jadi hadiahmu.');
+  idleTimer=performance.now()+1800;}
+ persist();updateHud();}
 function stageClear(){if(gamePaused){setTimeout(stageClear,600);return;}
  var bonus=Math.round(60*rewardMult(save.stage)),gems=5+Math.ceil(save.stage/5),ruby=5+Math.ceil(save.stage/3);
  save.gold+=bonus;save.gems+=gems;save.ruby=(save.ruby||0)+ruby;save.chests=(save.chests||0)+1;
@@ -962,7 +1046,8 @@ function stageClear(){if(gamePaused){setTimeout(stageClear,600);return;}
  persist();updateHud();idleTimer=performance.now()+1600;
 }
 function heroDie(){
- var wasJourney=(mode==='journey'),lostAt=(save.laneKills||0);
+ var wasJourney=(mode==='journey'),lostAt=(save.laneKills||0),wasTourney=(mode==='tournament');
+ if(wasTourney){suppressDrop=false;tourneyRound=0;save.tourneyBest=Math.max(save.tourneyBest||0,1);log('🏆 Turnamen berakhir — rival menang kali ini. Gelar belum didapat, coba lagi (kuota tersisa '+tourneyEntriesLeft()+'× hari ini).');}
  /* Adventure: mati = lane GAGAL, diulang dari awal monster 0/50 (termasuk mati lawan boss di 50/50).
     Boss Challenge/Trial: kembali ke Adventure, progres lane yang sedang berjalan tidak dihapus. */
  if(wasJourney)save.laneKills=0;
@@ -1084,7 +1169,8 @@ function killEnemy(e){
   if(e.type==='boss'){screenPulse('#fbbf24',.34);arenaPulse=1;shake=Math.max(shake,11);}
  if(e.type==='boss'||enemies.length===0)
   log('✅ <b>'+e.name+'</b> kalah! +'+e.xp+' XP, +'+e.gold+' 🪙'+(mode==='journey'&&e.type!=='boss'?' · Monster '+(save.laneKills||0)+'/'+LANE_TARGET:''));
- if(mode==='boss'&&e.type==='boss'){var gems=10+save.stage*3;save.gems+=gems;save.ruby=(save.ruby||0)+5;log('👑 Boss tumbang! Bonus +'+gems+' 💎 +5 ♦️ Ruby');mode='journey';encounter=0;idleTimer=performance.now()+1200;}
+ if(mode==='tournament'&&e.tournament){tournamentWin();}
+ else if(mode==='boss'&&e.type==='boss'){var gems=10+save.stage*3;save.gems+=gems;save.ruby=(save.ruby||0)+5;log('👑 Boss tumbang! Bonus +'+gems+' 💎 +5 ♦️ Ruby');mode='journey';encounter=0;idleTimer=performance.now()+1200;}
  else if(mode==='trial'){save.gems+=8;log('📅 Trial harian selesai! +8 💎');mode='journey';encounter=0;idleTimer=performance.now()+1200;}
  else if(isLaneBoss){setTimeout(stageClear,650);}
  else if(enemies.length===0){walking=true;idleTimer=performance.now()+650;
@@ -1489,7 +1575,7 @@ var MUSIC_TRACKS={
 };
 var musicTrack='',musicTimer=null,musicStep=0,musicNextTime=0,musicScheduled=0;
 function desiredMusicTrack(){
- if(enemy&&enemy.hp>0&&enemy.type==='boss')return 'boss';
+ if(enemy&&enemy.hp>0&&(enemy.type==='boss'||mode==='tournament'))return 'boss';
  return laneNow().id;
 }
 function midiFreq(m){return 440*Math.pow(2,(m-69)/12);}
@@ -1741,13 +1827,13 @@ function updateHud(){
  document.getElementById('xpNum').textContent=save.xp+' / '+need;
  var rt=document.getElementById('roundTxt');
  if(rt){var bossPhase=mode==='journey'&&(save.laneKills||0)>=LANE_TARGET;
-  rt.textContent=(mode==='boss'?'👑 Boss Challenge':mode==='trial'?'🗡️ Trial':bossPhase?'👑 BOSS 1v1':'👹 '+(save.laneKills||0)+'/'+LANE_TARGET+' monster')+' · Lane '+save.stage;
+  rt.textContent=(mode==='tournament'?'🏆 Turnamen 1v1 '+(TOURNEY_ROUNDS[tourneyRound-1]?TOURNEY_ROUNDS[tourneyRound-1].name:''):mode==='boss'?'👑 Boss Challenge':mode==='trial'?'🗡️ Trial':bossPhase?'👑 BOSS 1v1':'👹 '+(save.laneKills||0)+'/'+LANE_TARGET+' monster')+' · Lane '+save.stage;
   document.getElementById('chestTxt').textContent='🎁 ×'+(save.chests||0)+' · 🔶 '+(save.shards||0);
   document.getElementById('roundFill').style.width=(mode==='journey'?(save.laneKills||0)/LANE_TARGET*100:100)+'%';}
  updateSkipBtn();
 }
 function skipEligible(){
- if(!enemy||gamePaused)return false; /* boleh skip sejak musuh muncul, sebelum kontak */
+ if(!enemy||gamePaused||mode==='tournament')return false; /* boleh skip sejak musuh muncul, sebelum kontak */
  var totalHp=enemies.reduce(function(a,e){return a+Math.max(0,e.hp);},0);
  var hits=totalHp/Math.max(1,hero.atk);
  return enemy.type==='boss'?hits<=4:hits<=8; /* boss hanya bisa di-skip kalau hero benar-benar jauh lebih kuat */
@@ -2418,7 +2504,7 @@ function openPanel(id){
     (it?'':'<span class="plus">+</span>')+
     '<span class="ic">'+(it?it.icon:{sword:'⚔️',cloak:'🧥',boots:'🥾',ring:'💍'}[slot])+'</span>'+
     '<b>'+SLOT_NAMES[slot].replace(/^[^ ]+ /,'')+'</b>'+
-    '<small>'+(it?it.name+'<br>+'+(it.atk||0)+' ATK +'+(it.def||0)+' DEF +'+(it.hp||0)+' HP':'Kosong — ketuk<br>Supermarket Ruby')+'</small></button>';
+    '<small>'+(it?rarityBadge(it)+'<br>'+it.name+'<br>+'+(it.atk||0)+' ATK +'+(it.def||0)+' DEF +'+(it.hp||0)+' HP':'Kosong — ketuk<br>Supermarket Ruby')+'</small></button>';
   }
   var petNow=PETS.filter(function(x){return x.id===save.pet;})[0]||PETS[0];
   stage.innerHTML='<div class="slotCol">'+slotBtn('sword')+slotBtn('cloak')+
@@ -2503,14 +2589,14 @@ function openPanel(id){
   body.appendChild(card('🔶','#7c2d12','Ruby Shards: '+(save.shards||0)+'/10','Item drop yang lebih jelek otomatis dibakar jadi shards. 10 shards otomatis jadi 1 ♦️ Ruby. Item lebih baik otomatis dipakai.',null));
   body.appendChild(card('🏪','#7f1d1d','Supermarket Ruby · Ruby: '+(save.ruby||0),'Peralatan Tier '+shopTier()+' untuk Lane '+save.stage+'. Drop monster juga bisa dipakai. Top-up Pi belum aktif (simulasi).',null));
   tierEquipment().concat(EQUIPMENT).forEach(function(eq){var owned=(save.equipment||[]).indexOf(eq.id)>=0||(save.dropItems||[]).some(function(x){return x.id===eq.id;}),used=save.equipped&&save.equipped[eq.slot]===eq.id;
-   body.appendChild(card(eq.icon,'#7f1d1d',eq.name,eq.desc,used?'Dipakai ✓':owned?'Pakai':eq.price+' ♦️',function(){
+   body.appendChild(card(eq.icon,'#7f1d1d',rarityBadge(eq)+' '+eq.name,eq.desc,used?'Dipakai ✓':owned?'Pakai':eq.price+' ♦️',function(){
     if(used)return;
     if(!owned){if((save.ruby||0)<eq.price){log('♦️ Ruby kurang untuk '+eq.name+'. Kalahkan boss untuk Ruby.');return;}
      save.ruby-=eq.price;save.equipment.push(eq.id);if(eq.tier){save.dropItems=save.dropItems||[];save.dropItems.unshift(eq);}log('♦️ <b>'+eq.name+'</b> dibeli di Supermarket Ruby (simulasi).');}
     save.equipped[eq.slot]=eq.id;var r=hero.hp/hero.maxHp;resetHero();hero.hp=hero.maxHp*r;
     persist();updateHud();openPanel('bag');},used?'equipped':''));});
   (save.dropItems||[]).slice(0,12).forEach(function(eq){var used=save.equipped&&save.equipped[eq.slot]===eq.id;
-   body.appendChild(card(eq.icon,'#831843',eq.name,eq.desc,used?'Dipakai ✓':'Pakai',function(){
+   body.appendChild(card(eq.icon,'#831843',rarityBadge(eq)+' '+eq.name,eq.desc,used?'Dipakai ✓':'Pakai',function(){
     if(used)return;save.equipped[eq.slot]=eq.id;var r=hero.hp/hero.maxHp;resetHero();hero.hp=hero.maxHp*r;
     persist();updateHud();openPanel('bag');},used?'equipped':''));});
   SKINS.forEach(function(sk){var owned=save.owned.indexOf(sk.id)>=0,eq=save.skin===sk.id;
@@ -2651,10 +2737,18 @@ function openPanel(id){
   })();
  }
  else if(id==='challenge'){
-  title.textContent='👑 Challenge';sub.textContent='Lawan Raja Orc langsung, tanpa gelombang. Menang dapat bonus permata.';
+  title.textContent='👑 Challenge & Turnamen';sub.textContent='Boss Challenge + Turnamen 1 lawan 1 berhadiah Gold, Ruby, Diamond, dan atribut Mythic.';
   body.appendChild(card('👑','#581c87','Boss Challenge — Stage '+save.stage,
    bossNow().icon+' '+bossNow().name+' HP '+fmt(bossHpFor(save.stage))+' · skill '+bossNow().skill.icon+' '+bossNow().skill.name+' · hadiah emas + permata',
    '⚔️ Lawan',function(){bossChallenge();closePanel();}));
+  var bracket=document.createElement('div');bracket.className='bracket';
+  bracket.innerHTML='<div><b>🥇 Perempat Final</b>1 lawan 1<br>Hadiah 💠 Premium</div><div><b>🔥 Semifinal</b>1 lawan 1<br>Hadiah 🔥 Legendary</div><div><b>🌌 FINAL</b>1 lawan 1<br>Hadiah 🌌 Mythic</div>';
+  body.appendChild(bracket);
+  body.appendChild(card('🏆','#831843','Turnamen 1 Lawan 1 — kuota '+tourneyEntriesLeft()+'/3 hari ini',
+   'Bracket 8 pemain: Perempat Final → Semifinal → Final. Setiap menang dapat 🪙 Gold + ♦️ Ruby + 💎 Diamond + atribut Premium/Legendary/Mythic. Juara: '+(save.tourneyTitles||0)+' gelar · menang total '+(save.tourneyWins||0)+'×. Rival saat ini simulasi online sampai backend multiplayer aktif.',
+   tourneyEntriesLeft()>0?'🏆 Masuk':'Kuota Habis',function(){startTournament();},'',tourneyEntriesLeft()<=0));
+  body.appendChild(card('🌌','#3b0764','Tingkatan Atribut',
+   RARITIES.map(function(r){return '<span style="color:'+r.color+'"><b>'+r.icon+' '+r.name+'</b> ×'+r.mult+'</span>';}).join(' · ')+'<br>Bronze paling umum, Mythic paling langka & kuat. Drop boss/turnamen peluang rarity tinggi lebih besar.',null));
  }
  else if(id==='trial'||id==='event'){
   var isEvent=id==='event';
@@ -2803,5 +2897,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventLi
 window.__game={get save(){return save;},get hero(){return hero;},get enemy(){return enemy;},CLASS_SKILLS:CLASS_SKILLS,
  get mode(){return mode;},get wave(){return wave;},get enemyX(){return enemyX;},get heroX(){return heroX;},get walking(){return walking;},get encounter(){return encounter;},get enemies(){return enemies.length;},get laneKills(){return save.laneKills||0;},get lane(){return laneNow();},get scrollX(){return scrollX;},stageClear:stageClear,spawnJourney:spawnJourney,enemyMult:enemyMult,makeDrop:makeDrop,tierEquipment:tierEquipment,tryStun:tryStun,stunChance:stunChance,get effects(){return effects;},get stunned(){return performance.now()<enemyStunUntil;},get classNow(){return classNow();},get skills(){return skillsNow();},get passive(){return passiveNow();},get statusKind(){return enemyStatusKind;},get heroShield(){return heroShield;},get pendingHits(){return pendingHits.length;},applyStatus:applyStatus,showClassSelect:showClassSelect,connectPi:connectPi,
  enterDungeon:enterDungeon,bossChallenge:bossChallenge,castSkill:castSkill,makeEnemy:makeEnemy,bossNow:bossNow,bossLaneMult:bossLaneMult,bossHpFor:bossHpFor,heroDie:heroDie,BOSS_ROSTER:BOSS_ROSTER,ENEMY_TYPES:ENEMY_TYPES,enemyAttack:enemyAttack,updateBossSkill:updateBossSkill,
- damageEnemy:damageEnemy,openPanel:openPanel,skipBattle:skipBattle,buildingLv:buildingLv,rtsInit:rtsInit,rtsCount:rtsCount,popCap:popCap,popUsed:popUsed,gatherRate:gatherRate,rtsTick:rtsTick,canAge:canAge,villageSceneHtml:villageSceneHtml,settlementStage:settlementStage,buildStage:buildStage,buildProgress:buildProgress,villageDefense:villageDefense,villagePower:villagePower,heroPower:heroPower,soldierCap:soldierCap,CASTLE_SRC:CASTLE_SRC,playSkillSound:playSkillSound,setMuted:setMuted,updateMusic:updateMusic,SHARE_TEXT:SHARE_TEXT,get musicTrack(){return musicTrack;},get musicState(){return{track:musicTrack,desired:desiredMusicTrack(),playing:!!musicTimer,bpm:MUSIC_TRACKS[musicTrack]?MUSIC_TRACKS[musicTrack].bpm:0,step:musicStep,scheduled:musicScheduled};},get audioLevel(){return audioLevel();},createAudioStream:function(){var ctx=audioInit();if(!ctx)return null;var d=ctx.createMediaStreamDestination();masterGain.connect(d);return d.stream;},get audioEvents(){return audioEvents;},get audioState(){return audioCtx?audioCtx.state:'none';},get audioUnlocked(){return audioUnlocked;},resumeAudio:resumeAudio,showSoundGate:showSoundGate,get combat(){return{combo:combo,chainStep:chainStep,heroPhys:heroPhys,hitstopUntil:hitstopUntil,afterimages:afterimages.length,enemies:enemies};},get vfx(){return{particles:particles.length,effects:effects.length,floats:floats.length,quality:fxQuality,frameMs:frameMsEma,groundMarks:groundMarks.length,types:effects.map(function(e){return e.type;})};},basicAttackFx:basicAttackFx,impactFx:impactFx,setAdventureFull:setAdventureFull,get arenaFull(){return arenaFull;},get viewW(){return VIEW_W;},contactRange:contactRange,heroDash:heroDash,heroDodgeRoll:heroDodgeRoll,launchEnemy:launchEnemy,forceClose:function(){enemyX=heroX+150;walking=false;},skipEligible:skipEligible,equippedItem:equippedItem,get dropQueue(){return dropQueue.length;},get floats(){return floats.map(function(f){return f.text;});},get paused(){return gamePaused;},setAuto:function(v){auto=v;},exportSaveCode:exportSaveCode,importSaveCode:importSaveCode,parseSaveCode:parseSaveCode,get errors(){return window.__dungeonErrors||[];}};
+ damageEnemy:damageEnemy,openPanel:openPanel,skipBattle:skipBattle,buildingLv:buildingLv,rtsInit:rtsInit,rtsCount:rtsCount,popCap:popCap,popUsed:popUsed,gatherRate:gatherRate,rtsTick:rtsTick,canAge:canAge,villageSceneHtml:villageSceneHtml,settlementStage:settlementStage,buildStage:buildStage,buildProgress:buildProgress,villageDefense:villageDefense,villagePower:villagePower,heroPower:heroPower,soldierCap:soldierCap,CASTLE_SRC:CASTLE_SRC,playSkillSound:playSkillSound,setMuted:setMuted,updateMusic:updateMusic,SHARE_TEXT:SHARE_TEXT,get musicTrack(){return musicTrack;},get musicState(){return{track:musicTrack,desired:desiredMusicTrack(),playing:!!musicTimer,bpm:MUSIC_TRACKS[musicTrack]?MUSIC_TRACKS[musicTrack].bpm:0,step:musicStep,scheduled:musicScheduled};},get audioLevel(){return audioLevel();},createAudioStream:function(){var ctx=audioInit();if(!ctx)return null;var d=ctx.createMediaStreamDestination();masterGain.connect(d);return d.stream;},get audioEvents(){return audioEvents;},get audioState(){return audioCtx?audioCtx.state:'none';},get audioUnlocked(){return audioUnlocked;},resumeAudio:resumeAudio,showSoundGate:showSoundGate,get combat(){return{combo:combo,chainStep:chainStep,heroPhys:heroPhys,hitstopUntil:hitstopUntil,afterimages:afterimages.length,enemies:enemies};},get vfx(){return{particles:particles.length,effects:effects.length,floats:floats.length,quality:fxQuality,frameMs:frameMsEma,groundMarks:groundMarks.length,types:effects.map(function(e){return e.type;})};},basicAttackFx:basicAttackFx,impactFx:impactFx,setAdventureFull:setAdventureFull,get arenaFull(){return arenaFull;},get viewW(){return VIEW_W;},contactRange:contactRange,heroDash:heroDash,heroDodgeRoll:heroDodgeRoll,launchEnemy:launchEnemy,forceClose:function(){enemyX=heroX+150;walking=false;},skipEligible:skipEligible,equippedItem:equippedItem,get dropQueue(){return dropQueue.length;},get floats(){return floats.map(function(f){return f.text;});},get paused(){return gamePaused;},setAuto:function(v){auto=v;},startTournament:startTournament,get tourneyRound(){return tourneyRound;},RARITIES:RARITIES,rarityOf:rarityOf,makeTournamentItem:makeTournamentItem,exportSaveCode:exportSaveCode,importSaveCode:importSaveCode,parseSaveCode:parseSaveCode,get errors(){return window.__dungeonErrors||[];}};
 </script></body></html>

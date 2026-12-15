@@ -22,6 +22,8 @@ collect drops, build Castle Village, and use class-specific skills:
 - Boss fights with telegraphed skills and enrage phase
 - Castle Village building, workers, offline gathering, and orc raids
 - Equipment drops with auto-equip / auto-burn into Ruby shards
+- Tournament 1v1 bracket (quarterfinal → semifinal → final) with Gold, Ruby, Diamond, and Premium/Legendary/Mythic attribute prizes; rivals are simulated online until multiplayer backend is active
+- Equipment rarity ladder: Bronze → Silver → Gold → Premium → Legendary → Mythic
 - Export / import save code or JSON backup from inside the game
 - PWA manifest + service worker for home-screen install and offline shell
 - Open Graph / Twitter preview metadata and favicon
