@@ -940,7 +940,7 @@ function makeEnemy(type,mult,offset,elite){
  var hpMult=(isBoss?mult*1.12*bossLaneMult(save.stage):mult*.95)*(boss?boss.hp:1)*(elite?2.3:1);
  var atkScale=(isBoss?1.0:.9)*(boss?boss.atk:1)*(elite?1.65:1);
  var e={type:type,name:elite?'⭐ ELITE '+base.name:(boss?boss.name:base.name),
-  icon:elite?'⭐':(boss?boss.icon:base.icon),elite:!!elite,bossInfo:boss,arch:boss?boss.arch:null,
+  icon:elite?'⭐':(boss?boss.icon:base.icon),elite:!!elite,bossInfo:boss,arch:boss?boss.arch:null,weapon:boss&&boss.arch==='king'?((save.stage%2===0)?'axe':'scythe'):null,
   filter:elite?'sepia(.55) hue-rotate(8deg) saturate(1.9) brightness(1.14) contrast(1.12)':(boss?boss.filter:base.filter),
   height:Math.round((isBoss?168:type==='brute'?140:type==='goblin'?96:118)*(boss?boss.scale/1.6:1)*(elite?1.18:1)),
   pct:(base.pct||.02)*(elite?1.7:1),armor:base.armor||0,interval:base.interval||1,
@@ -1095,7 +1095,7 @@ function startBossAdventure(){
  spawnEnemy('boss',enemyMult(save.stage));
  enemy.type='boss';enemy.bossAdv=true;enemy.bossLevel=level;enemy.bossInfo=info;enemy.rarity=info.rarity;
  enemy.name=info.icon+' '+info.name+' · Lv '+level;enemy.icon=info.icon;enemy.filter=info.filter;
- enemy.arch=info.arch;enemy.height=Math.round((150+info.scale*18)*(info.arch==='giant'?1.38:info.arch==='reaper'?.96:1));enemy.maxHp=bossAdvHpFor(level);enemy.hp=enemy.maxHp;
+ enemy.arch=info.arch;enemy.weapon=(info.level%2===0)?'axe':'scythe';enemy.height=Math.round((150+info.scale*18)*(info.arch==='giant'?1.38:info.arch==='reaper'?.96:1));enemy.maxHp=bossAdvHpFor(level);enemy.hp=enemy.maxHp;
  enemy.pct=Math.min(.07,.026+level*.00022);enemy.atk=Math.max(3,Math.round(hero.def+hero.maxHp*enemy.pct*.55));
  enemy.interval=Math.max(.68,1.05-level*.0016);enemy.gold=0;enemy.xp=Math.round(60*rewardMult(level));
  var bb=document.getElementById('bossBanner');bb.textContent='👑 ADVENTURE BOSS Lv '+level+'/200 — '+rar.icon+' '+rar.name.toUpperCase();bb.classList.add('show');
@@ -2267,7 +2267,7 @@ function drawBossGear(e,x,groundY,h){
   var hx=x-h*.30,hy=groundY-h*.52,ang=-.5+Math.sin(t*1.7)*.14-swing*1.15;
   ctx.translate(hx,hy);ctx.rotate(ang);
   ctx.strokeStyle='#3f2a18';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,h*.42);ctx.lineTo(0,-h*.62);ctx.stroke();
-  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=9;ctx.shadowColor='#a5f3fc';ctx.shadowBlur=10;
+  ctx.strokeStyle='#c084fc';ctx.lineWidth=10;ctx.shadowColor='#a855f7';ctx.shadowBlur=16;
   ctx.beginPath();ctx.arc(h*.30,-h*.62,h*.32,Math.PI*.95,Math.PI*1.85);ctx.stroke();
   ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(h*.30,-h*.62,h*.32,Math.PI*1.05,Math.PI*1.8);ctx.stroke();ctx.shadowBlur=0;
   ctx.fillStyle='rgba(168,85,247,.5)';ctx.beginPath();ctx.arc(0,-h*.62,7,0,7);ctx.fill();
@@ -2284,6 +2284,22 @@ function drawBossGear(e,x,groundY,h){
   var cy=groundY-h*.97;ctx.beginPath();
   ctx.moveTo(x-h*.17,cy);ctx.lineTo(x-h*.13,cy-h*.14);ctx.lineTo(x-h*.05,cy-h*.05);ctx.lineTo(x,cy-h*.18);ctx.lineTo(x+h*.05,cy-h*.05);ctx.lineTo(x+h*.13,cy-h*.14);ctx.lineTo(x+h*.17,cy);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
   ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(x,cy-h*.045,5,0,7);ctx.fill();
+  /* senjata raja: kapak besar atau sabit modern, bergantian */
+  var wx=x-h*.38,wy=groundY-h*.55,wa=Math.sin(t*1.9)*.12-swing*1.05;
+  ctx.save();ctx.translate(wx,wy);ctx.rotate(wa);ctx.lineCap='round';
+  ctx.strokeStyle='#3f2a18';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,h*.44);ctx.lineTo(0,-h*.58);ctx.stroke();
+  if(e.weapon==='axe'){
+   ctx.fillStyle='#9ca3af';ctx.shadowColor='#fbbf24';ctx.shadowBlur=12;
+   ctx.beginPath();ctx.moveTo(0,-h*.58);ctx.quadraticCurveTo(-h*.34,-h*.52,-h*.30,-h*.24);ctx.quadraticCurveTo(-h*.16,-h*.36,0,-h*.34);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(0,-h*.58);ctx.quadraticCurveTo(h*.30,-h*.52,h*.27,-h*.26);ctx.quadraticCurveTo(h*.14,-h*.37,0,-h*.34);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(0,-h*.46,8,0,7);ctx.fill();
+  }else{
+   ctx.strokeStyle='#c084fc';ctx.lineWidth=10;ctx.shadowColor='#a855f7';ctx.shadowBlur=16;
+   ctx.beginPath();ctx.arc(h*.30,-h*.58,h*.32,Math.PI*.95,Math.PI*1.85);ctx.stroke();
+   ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(h*.30,-h*.58,h*.32,Math.PI*1.05,Math.PI*1.8);ctx.stroke();ctx.shadowBlur=0;
+   ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(0,-h*.58,7,0,7);ctx.fill();
+  }
+  ctx.restore();
  }else if(arch==='mage'){
   var sx=x-h*.34,sy=groundY-h*.55,sa=Math.sin(t*2.2)*.10-swing*.7;
   ctx.translate(sx,sy);ctx.rotate(sa);
