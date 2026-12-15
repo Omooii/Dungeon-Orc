@@ -950,7 +950,7 @@ function makeEnemy(type,mult,offset,elite){
   gold:Math.max(1,Math.round(base.gold*rewardMult(save.stage)*(isBoss?1:.35)*(elite?3:1))),
   scale:base.scale*(elite?1.18:1),offset:offset||0,
   nextAtk:performance.now()+700+Math.random()*800,flash:0,kx:0,vx:0,y:0,vy:0,rot:0,rotV:0,air:false,
-  nextSkill:performance.now()+4200+Math.random()*1800,telegraphUntil:0,skillWarned:false,enraged:false};
+  nextSkill:performance.now()+4200+Math.random()*1800,telegraphUntil:0,skillWarned:false,enraged:false,born:performance.now()};
  return e;
 }
 function spawnEnemy(type,mult){
@@ -1229,7 +1229,7 @@ function damageEnemy(dmg,label,color,aoe,target){
  });
  enemyAnim=1;enemyFlash=1;shake=Math.min(5,1.5+dmg/26);addCombo(targets.length);
  var ls=lifestealRate();if(ls>0&&hero.hp>0){var healed=Math.max(1,Math.round(dmg*ls));hero.hp=Math.min(hero.maxHp,hero.hp+healed);}
- if(anyCrit)hitstop(55);
+ if(anyCrit){hitstop(55);addEffect('ring',enemyX,500,{color:'#fde68a',power:1.9});burst(enemyX,492,'#fde68a',26,'spark');addEffect('speedlines',VIEW_W/2,440,{color:'#fde68a',power:.9});}
  if(enemy&&enemy.hp>0)tryStun(label,anyCrit);
  dead.forEach(function(e){killEnemy(e);});
  updateHud();
@@ -2101,10 +2101,10 @@ function barMini(cx,y,w,ratio,color){
  ctx.fillStyle=color;ctx.fillRect(cx-w/2,y,w*Math.max(0,Math.min(1,ratio)),8);
 }
 function drawHero(){
- var step=walking?Math.abs(Math.sin(tick/105))*7:Math.sin(tick/300)*2;
- var bob=walking?-step:Math.sin(tick/300)*2;
- var lunge=heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*24:heroAnim*8;
- var tilt=heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*.13:(walking?Math.sin(tick/105)*.045:Math.sin(tick/520)*.02);
+ var step=walking?Math.abs(Math.sin(tick/95))*11:Math.abs(Math.sin(tick/170))*4.5;
+ var bob=-step+(heroAnim>0?-Math.sin((1-heroAnim)*Math.PI)*7:0);
+ var lunge=heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*48:heroAnim*16;
+ var tilt=heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*.24:(walking?Math.sin(tick/95)*.075:Math.sin(tick/340)*.035);
  var skinFilter={'biru':'','emas':'hue-rotate(38deg) saturate(1.25)','api':'hue-rotate(-32deg) saturate(1.5)','ungu':'hue-rotate(52deg) saturate(1.3)'}[save.skin]||'';
  var dash=heroPhys.x;
  var rolling=performance.now()<heroPhys.rollUntil;
@@ -2117,8 +2117,8 @@ function drawHero(){
   ctx.beginPath();ctx.ellipse(heroX+dash,560,54+Math.sin(tick/80)*5,13,0,0,7);ctx.stroke();ctx.restore();}
  afterimages.forEach(function(a){ctx.save();ctx.globalAlpha=a.life*.45;ctx.filter='hue-rotate(160deg) brightness(1.6)';
   var ai=SPRITES[a.cls]||SPRITES.hero;if(ai&&ai.complete&&ai.naturalWidth){var aw=132*ai.naturalWidth/ai.naturalHeight;ctx.drawImage(ai,a.x-aw/2,a.y-132,aw,132);}ctx.restore();});
-  var heroStretch=1+Math.abs(dash)/420+(heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*.10:0);
- var heroSquash=1+Math.sin(tick/280)*.018-(heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*.055:0)+(walking?Math.abs(Math.sin(tick/105))*.03:0);
+  var heroStretch=1+Math.abs(dash)/320+(heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*.19:0);
+ var heroSquash=1+Math.sin(tick/170)*.035-(heroAnim>0?Math.sin((1-heroAnim)*Math.PI)*.11:0)+(walking?Math.abs(Math.sin(tick/95))*.055:0);
  /* aura atribut Premium/Legendary/Mythic yang dipakai hero */
  (function(){var hr=highestEquippedRarity();if(hr.rank<3)return;ctx.save();ctx.globalCompositeOperation='screen';
   var pulse=.22+.10*Math.sin(tick/120),rad=hr.rank>=5?118:hr.rank>=4?102:84;
@@ -2130,6 +2130,8 @@ function drawHero(){
   for(var si=0;si<(hr.rank>=5?14:9);si++){var sa=tick/650+si*6.283/(hr.rank>=5?14:9);
    ctx.fillStyle=hr.color;ctx.beginPath();ctx.arc(heroX+Math.cos(sa)*62,486+Math.sin(sa)*72,hr.rank>=5?3.4:2.6,0,7);ctx.fill();}
   ctx.restore();})();
+ if(heroAnim>.55&&Math.random()<.75){afterimages.push({x:heroX+lunge+dash,y:(arenaFull&&VIEW_W>560?536:560)+bob,life:.5,cls:save.heroClass});if(afterimages.length>16)afterimages.shift();}
+ if(walking&&Math.random()<.30)burst(heroX-24,558,'#d6c7a8',2,'dot');
  drawSprite(SPRITES[save.heroClass]||SPRITES.hero,heroX+lunge+dash,(arenaFull&&VIEW_W>560?536:560)+bob-heroPhys.y,(arenaFull&&VIEW_W>560?166:132),tilt+rollRot,heroFlash,skinFilter,heroStretch,heroSquash);
   if(combo>=3){ctx.save();ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.fillStyle='#fbbf24';
    ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=4;var ct='🔥 COMBO ×'+combo;
@@ -2173,7 +2175,9 @@ function drawHero(){
   ctx.strokeStyle='#3b0764';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(10,-15,8,.25,2.5);ctx.stroke();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(5,-10);ctx.lineTo(10,-10);ctx.lineTo(7.5,-2);ctx.closePath();ctx.fill();
   ctx.fillStyle=wolf?'#cbd5e1':'#a855f7';
-  ctx.beginPath();ctx.ellipse(-14,40,11,7,0,0,7);ctx.ellipse(20,40,11,7,0,0,7);ctx.fill();
+  var trot=Math.sin(t*10)*7;
+  ctx.beginPath();ctx.ellipse(-14+trot,42,11,7,0,0,7);ctx.ellipse(20-trot,42,11,7,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-6-trot,46,9,6,0,0,7);ctx.ellipse(12+trot,46,9,6,0,0,7);ctx.fill();
   ctx.restore();})();
  ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
  ctx.strokeText(save.pet==='serigala'?'🐺 Serigala':'🐲 Naga Kecil',petX,556);ctx.fillText(save.pet==='serigala'?'🐺 Serigala':'🐲 Naga Kecil',petX,556);
@@ -2221,19 +2225,20 @@ function drawEnemy(){
  /* gambar dari belakang ke depan */
  for(var idx=enemies.length-1;idx>=0;idx--){
    var e=enemies[idx],h=(e.height||heights[e.type]||118)*(idx===0?1:.92);
-  var bob=Math.sin(tick/300+2+idx)*2.5;
-  var walkingE=enemyGap()>contactRange(),step=walkingE?Math.abs(Math.sin(tick/110+idx))*5:0;
-  var recoil=idx===0&&enemyAnim>0?Math.sin((1-enemyAnim)*Math.PI)*12:0;
-  var atkLunge=idx===0&&enemyAtkAnim>0?Math.sin((1-enemyAtkAnim)*Math.PI)*-30:0;
-  var tilt=(idx===0&&enemyAnim>0?Math.sin((1-enemyAnim)*Math.PI)*.1:0)+(idx===0&&enemyAtkAnim>0?Math.sin((1-enemyAtkAnim)*Math.PI)*-.12:Math.sin(tick/560+2+idx)*.02);
+  var bob=-Math.abs(Math.sin(tick/190+idx*1.3))*5;
+  var walkingE=enemyGap()>contactRange(),step=walkingE?Math.abs(Math.sin(tick/100+idx))*9:0;
+  var recoil=idx===0&&enemyAnim>0?Math.sin((1-enemyAnim)*Math.PI)*28:0;
+  var atkLunge=idx===0&&enemyAtkAnim>0?Math.sin((1-enemyAtkAnim)*Math.PI)*-52:0;
+  var tilt=(idx===0&&enemyAnim>0?Math.sin((1-enemyAnim)*Math.PI)*.22:0)+(idx===0&&enemyAtkAnim>0?Math.sin((1-enemyAtkAnim)*Math.PI)*-.20:Math.sin(tick/300+2+idx)*.045);
   var img=e.type==='boss'?SPRITES.boss:SPRITES.orc;
    var filter=e.filter||'';
   var x=Math.min(enemyX+(e.offset||0),VIEW_W+30)+recoil+atkLunge+(e.kx||0);
   e.flash=Math.max(0,(e.flash||0)-.06);
   var launch=(idx<2&&performance.now()<enemyLaunchUntil)?Math.sin((1-(enemyLaunchUntil-performance.now())/650)*Math.PI)*46:0;
-   var eStretch=1+(idx===0&&enemyAtkAnim>0?Math.sin((1-enemyAtkAnim)*Math.PI)*.13:0)+(e.flash>0?e.flash*.07:0);
- var eSquash=1+Math.sin(tick/310+idx*1.7)*.02-(e.flash>0?e.flash*.06:0)+(walkingE?Math.abs(Math.sin(tick/110+idx))*.035:0);
- var groundY=(arenaFull&&VIEW_W>560?536:560)+bob-step-launch-(e.y||0),spriteH=h*(arenaFull&&VIEW_W>560?1.24:1);
+   var spawnP=Math.min(1,(performance.now()-(e.born||0))/420),spawnScale=.55+.45*(1-Math.pow(1-spawnP,3))+(spawnP<1?Math.sin(spawnP*Math.PI)*.12:0);
+ var eStretch=spawnScale*(1+(idx===0&&enemyAtkAnim>0?Math.sin((1-enemyAtkAnim)*Math.PI)*.20:0)+(e.flash>0?e.flash*.12:0));
+ var eSquash=spawnScale*(1+Math.sin(tick/190+idx*1.7)*.045-(e.flash>0?e.flash*.11:0)+(walkingE?Math.abs(Math.sin(tick/100+idx))*.06:0));
+ var groundY=(arenaFull&&VIEW_W>560?536:560)+bob-step-launch-(e.y||0)-(spawnP<1?(1-spawnP)*36:0),spriteH=h*(arenaFull&&VIEW_W>560?1.24:1);
  drawSprite(img,x,groundY,spriteH,tilt+(e.rot||0)-(e.flash>0?e.flash*.10:0),e.flash,filter,eStretch,eSquash);
  if(enemyStatusKind==='freeze'&&performance.now()<enemyStunUntil){
   var remain=enemyStunUntil-performance.now();
@@ -2510,8 +2515,8 @@ function frame(now){
    damageEnemy(petDmg,'PET','#fda4af',false,enemies[Math.floor(Math.random()*enemies.length)]);}
  }
  petLunge=Math.max(0,petLunge-dt/300);
- heroAnim=heroAnim>0?Math.max(0,heroAnim-dt/280):Math.min(0,heroAnim+dt/280);
- enemyAnim=Math.max(0,enemyAnim-dt/280);enemyAtkAnim=Math.max(0,enemyAtkAnim-dt/300);heroFlash=Math.max(0,heroFlash-dt/220);enemyFlash=Math.max(0,enemyFlash-dt/220);shake=Math.max(0,shake-dt/40);
+ heroAnim=heroAnim>0?Math.max(0,heroAnim-dt/430):Math.min(0,heroAnim+dt/430);
+ enemyAnim=Math.max(0,enemyAnim-dt/430);enemyAtkAnim=Math.max(0,enemyAtkAnim-dt/460);heroFlash=Math.max(0,heroFlash-dt/220);enemyFlash=Math.max(0,enemyFlash-dt/220);shake=Math.max(0,shake-dt/40);
  ctx.save();
  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  if(arenaPulse>0){var zs=1+arenaPulse*.028;ctx.translate(VIEW_W/2,438);ctx.scale(zs,zs);ctx.translate(-VIEW_W/2,-438);}
