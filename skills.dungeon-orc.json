@@ -1,0 +1,225 @@
+{
+  "defaults": {
+    "cancelWindowMs": 120,
+    "damageType": "physical",
+    "invulnerableFramesMs": 0,
+    "targetFaction": "enemy"
+  },
+  "project": "Dungeon-Orc",
+  "schemaVersion": "1.0.0",
+  "skills": [
+    {
+      "class": "swordsman",
+      "cost": {
+        "mp": 15,
+        "stamina": 10
+      },
+      "damage": {
+        "base": 42,
+        "critMultiplier": 1.75,
+        "hits": [
+          {
+            "launchImpulseY": 6.5,
+            "offsetMs": 0,
+            "ratio": 0.4
+          },
+          {
+            "launchImpulseY": 8.0,
+            "offsetMs": 95,
+            "ratio": 0.6
+          }
+        ],
+        "scalingRatio": 1.35,
+        "scalingStat": "atk"
+      },
+      "hitbox": {
+        "angleDeg": 135,
+        "height": 2.6,
+        "knockback": {
+          "horizontal": 3.2,
+          "vertical": 7.5
+        },
+        "maxTargets": 6,
+        "offsetForward": 1.1,
+        "radius": 3.4,
+        "shape": "arc"
+      },
+      "id": "rising_slash",
+      "input": {
+        "castType": "instant",
+        "key": "Q",
+        "slot": "skill_1"
+      },
+      "name": "Rising Slash",
+      "sfx": {
+        "cueId": "sword_rising_slash_01",
+        "engine": "SoundEngine",
+        "pitchJitter": 0.06,
+        "volume": 0.9
+      },
+      "timing": {
+        "activeMs": 190,
+        "cancelWindowMs": 110,
+        "cooldownMs": 4500,
+        "recoveryMs": 220,
+        "startupMs": 80
+      },
+      "vfx": {
+        "attachTo": "character_pivot",
+        "cameraShake": {
+          "durationMs": 160,
+          "intensity": 0.35
+        },
+        "preset": "dragon_nest_crescent_blue",
+        "scale": 1.25
+      }
+    },
+    {
+      "class": "archer",
+      "cost": {
+        "mp": 25,
+        "stamina": 5
+      },
+      "damage": {
+        "base": 28,
+        "critMultiplier": 1.85,
+        "hits": [
+          {
+            "launchImpulseY": 1.5,
+            "offsetMs": 0,
+            "ratio": 0.34
+          },
+          {
+            "launchImpulseY": 1.5,
+            "offsetMs": 90,
+            "ratio": 0.33
+          },
+          {
+            "launchImpulseY": 3.2,
+            "offsetMs": 180,
+            "ratio": 0.33
+          }
+        ],
+        "scalingRatio": 1.15,
+        "scalingStat": "atk"
+      },
+      "hitbox": {
+        "height": 1.6,
+        "knockback": {
+          "horizontal": 2.4,
+          "vertical": 1.8
+        },
+        "length": 1.8,
+        "maxTargets": 2,
+        "offsetForward": 0.9,
+        "radius": 0.55,
+        "shape": "capsule"
+      },
+      "id": "spirit_arrow_volley",
+      "input": {
+        "castType": "projectile_burst",
+        "key": "E",
+        "slot": "skill_2"
+      },
+      "name": "Spirit Arrow Volley",
+      "projectile": {
+        "count": 3,
+        "homingStrength": 0.12,
+        "lifetimeMs": 1400,
+        "pierceCount": 1,
+        "speed": 26.0,
+        "spreadDeg": 18
+      },
+      "sfx": {
+        "cueId": "archer_volley_release_02",
+        "engine": "SoundEngine",
+        "pitchJitter": 0.08,
+        "volume": 0.85
+      },
+      "timing": {
+        "activeMs": 320,
+        "cancelWindowMs": 140,
+        "cooldownMs": 6500,
+        "recoveryMs": 260,
+        "startupMs": 140
+      },
+      "vfx": {
+        "attachTo": "projectile_root",
+        "cameraShake": {
+          "durationMs": 110,
+          "intensity": 0.18
+        },
+        "preset": "dragon_nest_cyan_arrow_trail",
+        "scale": 1.0
+      }
+    },
+    {
+      "class": "paladin",
+      "cost": {
+        "mp": 35,
+        "stamina": 20
+      },
+      "damage": {
+        "base": 64,
+        "critMultiplier": 1.75,
+        "hits": [
+          {
+            "launchImpulseY": 5.5,
+            "offsetMs": 0,
+            "ratio": 0.7
+          },
+          {
+            "launchImpulseY": 7.0,
+            "offsetMs": 130,
+            "ratio": 0.3
+          }
+        ],
+        "scalingRatio": 1.65,
+        "scalingStat": "atk"
+      },
+      "hitbox": {
+        "height": 3.0,
+        "innerDeadzoneRadius": 0.0,
+        "knockback": {
+          "horizontal": 9.5,
+          "radialFromCaster": true,
+          "vertical": 6.2
+        },
+        "maxTargets": 12,
+        "offsetForward": 0.4,
+        "radius": 5.2,
+        "shape": "circle"
+      },
+      "id": "orc_earth_slam",
+      "input": {
+        "castType": "aoe_slam",
+        "key": "R",
+        "slot": "skill_3"
+      },
+      "name": "Earth Slam",
+      "sfx": {
+        "cueId": "paladin_earth_slam_01",
+        "engine": "SoundEngine",
+        "pitchJitter": 0.04,
+        "volume": 1.0
+      },
+      "timing": {
+        "activeMs": 240,
+        "cancelWindowMs": 90,
+        "cooldownMs": 9000,
+        "invulnerableFramesMs": 180,
+        "recoveryMs": 340,
+        "startupMs": 220
+      },
+      "vfx": {
+        "attachTo": "world_ground_anchor",
+        "cameraShake": {
+          "durationMs": 280,
+          "intensity": 0.65
+        },
+        "preset": "dragon_nest_amber_quake_ring",
+        "scale": 1.45
+      }
+    }
+  ]
+}

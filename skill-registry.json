@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "Dungeon-Orc",
+  "classes": {
+    "archer": {
+      "label": "Pemanah",
+      "vfxPresets": [
+        "dragon_nest_cyan_arrow_trail",
+        "dragon_nest_pierce_bolt_streak",
+        "dragon_nest_wind_volley_fan"
+      ],
+      "sfxCueIds": [
+        "archer_bow_draw_snap_01",
+        "archer_pierce_impact_01",
+        "archer_volley_release_02"
+      ]
+    },
+    "elementalist": {
+      "label": "Elemen",
+      "vfxPresets": [
+        "dragon_nest_frost_nova_shatter",
+        "dragon_nest_inferno_meteor_drop",
+        "dragon_nest_storm_lightning_arc"
+      ],
+      "sfxCueIds": [
+        "elem_fire_slash_01",
+        "elem_ice_burst_01",
+        "elem_lightning_wrath_01"
+      ]
+    },
+    "paladin": {
+      "label": "Paladin",
+      "vfxPresets": [
+        "dragon_nest_aegis_guard_dome",
+        "dragon_nest_amber_quake_ring",
+        "dragon_nest_judgment_lance_drop"
+      ],
+      "sfxCueIds": [
+        "paladin_earth_slam_01",
+        "paladin_holy_pulse_01",
+        "paladin_shield_bash_01"
+      ]
+    },
+    "swordsman": {
+      "label": "Pendekar",
+      "vfxPresets": [
+        "dragon_nest_crescent_blue",
+        "dragon_nest_rising_air_trail",
+        "dragon_nest_triple_slash_arc"
+      ],
+      "sfxCueIds": [
+        "sword_combo_finish_01",
+        "sword_rising_slash_01",
+        "sword_triple_cleave_01"
+      ]
+    }
+  },
+  "vfxPresets": [
+    "dragon_nest_aegis_guard_dome",
+    "dragon_nest_amber_quake_ring",
+    "dragon_nest_crescent_blue",
+    "dragon_nest_cyan_arrow_trail",
+    "dragon_nest_frost_nova_shatter",
+    "dragon_nest_inferno_meteor_drop",
+    "dragon_nest_judgment_lance_drop",
+    "dragon_nest_pierce_bolt_streak",
+    "dragon_nest_rising_air_trail",
+    "dragon_nest_storm_lightning_arc",
+    "dragon_nest_triple_slash_arc",
+    "dragon_nest_wind_volley_fan"
+  ],
+  "sfxCueIds": [
+    "archer_bow_draw_snap_01",
+    "archer_pierce_impact_01",
+    "archer_volley_release_02",
+    "elem_fire_slash_01",
+    "elem_ice_burst_01",
+    "elem_lightning_wrath_01",
+    "paladin_earth_slam_01",
+    "paladin_holy_pulse_01",
+    "paladin_shield_bash_01",
+    "sword_combo_finish_01",
+    "sword_rising_slash_01",
+    "sword_triple_cleave_01"
+  ]
+}
